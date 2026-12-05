@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111a2b"/>
+      <stop offset="1" stop-color="#0a0f1a"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#06b6d4"/>
+      <stop offset="1" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g id="mark">
+    <!-- Gauge: a 270° arc around the bolt -->
+    <path d="M 330.6 693.4 A 256 256 0 1 1 693.4 693.4" fill="none" stroke="url(#arc)"
+          stroke-width="56" stroke-linecap="round"/>
+    <!-- Lightning bolt -->
+    <path d="M 552 300 L 410 540 L 506 540 L 470 724 L 618 470 L 520 470 Z"
+          fill="#10b981" stroke="#10b981" stroke-width="18" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -8,6 +8,15 @@ aparelho (ou no navegador, na versão web).
 
 **Versão web:** https://englrb-arch.github.io/calculadora-eletrica/
 
+### Instalar na tela inicial do celular
+
+- **Android (Chrome):** abra o link, toque no menu **⋮** e em **Adicionar à tela inicial** (ou
+  **Instalar app**).
+- **iPhone (Safari):** abra o link, toque em **Compartilhar** e em **Adicionar à Tela de Início**.
+
+O app abre em tela cheia, com ícone próprio. No iPhone, o app da tela de início guarda os dados
+separado do Safari: depois de instalar, use sempre pelo ícone.
+
 ## Funcionalidades
 
 - **Ajustes:** veículo (bateria e odômetro inicial), comparação com carro a combustão (R$/L e km/L)
@@ -36,6 +45,7 @@ npm run check      # os três acima
 
 npm run build:web  # gera a versão web em dist/
 npm run e2e        # testes de ponta a ponta (Playwright) contra dist/
+npm run icons      # regera os ícones a partir de assets/icon-source/icon.svg
 ```
 
 Um hook de pre-commit (husky + lint-staged) formata e corrige os arquivos alterados. A CI

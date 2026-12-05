@@ -8,21 +8,20 @@
     "scheme": "calculadoraeletrica",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0a0f1a",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#0a0f1a",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "lang": "pt-BR",
+      "themeColor": "#0a0f1a",
+      "description": "Registre recargas, km e gastos do seu carro elétrico e veja o custo real por km."
     },
     "plugins": [
       "expo-router",
