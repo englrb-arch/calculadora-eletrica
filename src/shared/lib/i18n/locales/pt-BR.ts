@@ -10,6 +10,11 @@ export const ptBR = {
       'Salva num arquivo tudo o que está guardado neste aparelho, para nada se perder enquanto o problema é corrigido.',
     downloadDataDone: 'Arquivo salvo. Guarde-o e mande para o suporte, se pedirem.',
     downloadDataFailed: 'Não foi possível salvar o arquivo.',
+    repairing: 'Corrigindo o app…',
+    resetAll: 'Apagar tudo e recomeçar',
+    resetAllConfirm: 'Confirmar: apagar tudo',
+    resetAllHint:
+      'Último recurso: apaga todos os dados deste aparelho (veículo, recargas, gastos) e abre o app do zero. Baixe seus dados antes, se quiser guardá-los.',
     save: 'Salvar',
     cancel: 'Cancelar',
   },

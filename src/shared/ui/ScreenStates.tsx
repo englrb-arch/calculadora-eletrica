@@ -1,11 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import {
+  autoRepairOnce,
+  canReloadApp,
+  clearOfflineCopy,
+  eraseAllData,
+  reloadApp,
+} from '@/shared/lib/appRepair';
 import { downloadAllStoredData } from '@/shared/lib/storage/downloadAllStoredData';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
+import { ConfirmDeleteButton } from './ConfirmDeleteButton';
 import { EmptyState } from './EmptyState';
 import { colors, spacing } from './theme/tokens';
 
@@ -38,7 +46,24 @@ function errorMessage(error: unknown): string | null {
 
 export function ErrorState({ title, message, onRetry, error }: ErrorStateProps) {
   const { t } = useTranslation();
+  const [repairing, setRepairing] = useState(false);
   const details = errorMessage(error);
+
+  // A stale offline copy can break screens after an update: drop it and reload, once per session.
+  useEffect(() => {
+    let active = true;
+    void autoRepairOnce().then((reloading) => {
+      if (active && reloading) setRepairing(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (repairing) {
+    return <EmptyState title={t('common.repairing')} message="" />;
+  }
+
   return (
     <EmptyState
       title={title ?? t('common.errorTitle')}
@@ -47,6 +72,7 @@ export function ErrorState({ title, message, onRetry, error }: ErrorStateProps) 
         <View style={styles.actions}>
           {onRetry && <Button label={t('common.retry')} variant="secondary" onPress={onRetry} />}
           <EmergencyDataDownload />
+          <ResetEverything />
           {details && (
             <AppText variant="caption" color="textMuted" selectable style={styles.details}>
               {t('common.errorDetails', { message: details })}
@@ -55,6 +81,33 @@ export function ErrorState({ title, message, onRetry, error }: ErrorStateProps) 
         </View>
       }
     />
+  );
+}
+
+/** Last resort: erases all data and the offline copy, then starts the app from scratch. */
+function ResetEverything() {
+  const { t } = useTranslation();
+  const [resetting, setResetting] = useState(false);
+  return (
+    <View style={styles.actions}>
+      <ConfirmDeleteButton
+        label={t('common.resetAll')}
+        confirmLabel={t('common.resetAllConfirm')}
+        loading={resetting}
+        onConfirm={() => {
+          setResetting(true);
+          void (async () => {
+            await eraseAllData();
+            await clearOfflineCopy();
+            if (canReloadApp) reloadApp();
+            else setResetting(false);
+          })();
+        }}
+      />
+      <AppText variant="caption" color="textMuted">
+        {t('common.resetAllHint')}
+      </AppText>
+    </View>
   );
 }
 

@@ -1,11 +1,20 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 
+import { autoRepairOnce, eraseAllData } from '@/shared/lib/appRepair';
 import { downloadAllStoredData } from '@/shared/lib/storage/downloadAllStoredData';
 
 import { ErrorState, LoadingState } from './ScreenStates';
 
 jest.mock('@/shared/lib/storage/downloadAllStoredData', () => ({
   downloadAllStoredData: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('@/shared/lib/appRepair', () => ({
+  autoRepairOnce: jest.fn().mockResolvedValue(false),
+  canReloadApp: false,
+  clearOfflineCopy: jest.fn().mockResolvedValue(undefined),
+  eraseAllData: jest.fn().mockResolvedValue(undefined),
+  reloadApp: jest.fn(),
 }));
 
 describe('LoadingState', () => {
@@ -47,5 +56,23 @@ describe('ErrorState', () => {
 
     expect(screen.getByText('Não foi possível ler seus dados.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Tentar novamente' })).not.toBeOnTheScreen();
+  });
+
+  it('erases everything only after a second confirmation', async () => {
+    await render(<ErrorState />);
+    const user = userEvent.setup();
+
+    await user.press(screen.getByRole('button', { name: 'Apagar tudo e recomeçar' }));
+    expect(eraseAllData).not.toHaveBeenCalled();
+    await user.press(screen.getByRole('button', { name: 'Confirmar: apagar tudo' }));
+
+    expect(eraseAllData).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a repair message while the app reloads itself', async () => {
+    jest.mocked(autoRepairOnce).mockResolvedValueOnce(true);
+    await render(<ErrorState />);
+
+    expect(await screen.findByText('Corrigindo o app…')).toBeOnTheScreen();
   });
 });
