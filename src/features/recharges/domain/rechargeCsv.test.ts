@@ -11,7 +11,13 @@ const headers: RechargeCsvHeaders = {
   startPercent: 'Bateria antes (%)',
   endPercent: 'Bateria depois (%)',
   energySource: 'Origem da energia',
+  usage: 'Uso',
+  panelDistance: 'Km (painel)',
+  panelConsumption: 'Consumo (painel)',
+  panelSpeed: 'Velocidade média (painel)',
+  panelAc: 'Ar-condicionado (%)',
 };
+const usageLabel = (usage: string) => ({ city: 'Cidade', highway: 'Estrada' })[usage] ?? usage;
 const energySourceLabel = (source: string) =>
   ({ charger: 'Carregador', batteryEstimate: 'Estimada pela %' })[source] ?? source;
 const locationLabel = (location: string) =>
@@ -40,12 +46,19 @@ const recharges: Recharge[] = [
     odometerKm: 15200,
     startPercent: 20,
     endPercent: 90,
+    usage: 'highway',
+    panelDistanceKm: 199,
+    panelConsumptionKwhPer100Km: 13.5,
+    panelAverageSpeedKmh: 72,
+    panelAcPercent: 1,
   },
 ];
 
 describe('rechargesToCsvRows', () => {
   it('writes a header and one row per recharge, oldest first, in Brazilian number format', () => {
-    expect(rechargesToCsvRows(recharges, { headers, locationLabel, energySourceLabel })).toEqual([
+    expect(
+      rechargesToCsvRows(recharges, { headers, locationLabel, energySourceLabel, usageLabel }),
+    ).toEqual([
       [
         'Data',
         'Local',
@@ -56,9 +69,44 @@ describe('rechargesToCsvRows', () => {
         'Bateria antes (%)',
         'Bateria depois (%)',
         'Origem da energia',
+        'Uso',
+        'Km (painel)',
+        'Consumo (painel)',
+        'Velocidade média (painel)',
+        'Ar-condicionado (%)',
       ],
-      ['20/11/2026', 'Casa', '30,5', '27,45', '0,90', '15200', '20', '90', 'Carregador'],
-      ['02/12/2026', 'Grátis', '12,5', '0,00', '0,00', '16450', '60', '90', 'Estimada pela %'],
+      [
+        '20/11/2026',
+        'Casa',
+        '30,5',
+        '27,45',
+        '0,90',
+        '15200',
+        '20',
+        '90',
+        'Carregador',
+        'Estrada',
+        '199',
+        '13,5',
+        '72',
+        '1',
+      ],
+      [
+        '02/12/2026',
+        'Grátis',
+        '12,5',
+        '0,00',
+        '0,00',
+        '16450',
+        '60',
+        '90',
+        'Estimada pela %',
+        '',
+        '',
+        '',
+        '',
+        '',
+      ],
     ]);
   });
 });

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { rechargeUsages } from './usage';
+
 export const chargeLocations = ['home', 'public', 'work', 'free'] as const;
 export type ChargeLocation = (typeof chargeLocations)[number];
 
@@ -21,6 +23,12 @@ export const rechargeSchema = z
     startPercent: percentSchema.optional(),
     endPercent: percentSchema.optional(),
     energySource: z.enum(energySources).optional(),
+    usage: z.enum(rechargeUsages).optional(),
+    // What the car's own trip screen showed since the previous recharge, when informed.
+    panelDistanceKm: z.number().nonnegative().max(2000).optional(),
+    panelConsumptionKwhPer100Km: z.number().nonnegative().max(100).optional(),
+    panelAverageSpeedKmh: z.number().nonnegative().max(200).optional(),
+    panelAcPercent: z.number().int().min(0).max(100).optional(),
   })
   .refine((recharge) => recharge.location !== 'free' || recharge.costCents === 0, {
     path: ['costCents'],

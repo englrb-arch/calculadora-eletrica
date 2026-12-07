@@ -2,6 +2,7 @@ import { formatDate } from '@/shared/lib/format';
 import { formatDecimalInput, formatMoneyInput } from '@/shared/lib/forms/numberInput';
 
 import type { ChargeLocation, EnergySource, Recharge } from './recharge';
+import type { RechargeUsage } from './usage';
 import { sortNewestFirst } from './rechargeForm';
 
 export type RechargeCsvHeaders = {
@@ -14,6 +15,11 @@ export type RechargeCsvHeaders = {
   startPercent: string;
   endPercent: string;
   energySource: string;
+  usage: string;
+  panelDistance: string;
+  panelConsumption: string;
+  panelSpeed: string;
+  panelAc: string;
 };
 
 /** Spreadsheet rows, oldest first, with numbers written as Brazilian spreadsheets read them. */
@@ -23,9 +29,12 @@ export function rechargesToCsvRows(
     headers: RechargeCsvHeaders;
     locationLabel: (location: ChargeLocation) => string;
     energySourceLabel: (source: EnergySource) => string;
+    usageLabel: (usage: RechargeUsage) => string;
   },
 ): string[][] {
-  const { headers, locationLabel, energySourceLabel } = labels;
+  const { headers, locationLabel, energySourceLabel, usageLabel } = labels;
+  const optional = (value: number | undefined) =>
+    value === undefined ? '' : formatDecimalInput(value);
   const rows = [...sortNewestFirst(recharges)]
     .reverse()
     .map((recharge) => [
@@ -38,6 +47,11 @@ export function rechargesToCsvRows(
       recharge.startPercent?.toString() ?? '',
       recharge.endPercent?.toString() ?? '',
       energySourceLabel(recharge.energySource ?? 'charger'),
+      recharge.usage ? usageLabel(recharge.usage) : '',
+      optional(recharge.panelDistanceKm),
+      optional(recharge.panelConsumptionKwhPer100Km),
+      optional(recharge.panelAverageSpeedKmh),
+      optional(recharge.panelAcPercent),
     ]);
   return [
     [
@@ -50,6 +64,11 @@ export function rechargesToCsvRows(
       headers.startPercent,
       headers.endPercent,
       headers.energySource,
+      headers.usage,
+      headers.panelDistance,
+      headers.panelConsumption,
+      headers.panelSpeed,
+      headers.panelAc,
     ],
     ...rows,
   ];

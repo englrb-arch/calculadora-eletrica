@@ -15,10 +15,16 @@ import {
   StatTile,
 } from '@/shared/ui';
 
-import { computeMonthlyBreakdown, computeSummary } from '../domain/metrics';
+import {
+  computeCarReportedConsumption,
+  computeMonthlyBreakdown,
+  computeSummary,
+  computeUsageBreakdown,
+} from '../domain/metrics';
 import { useCombustionReference } from '../hooks/useCombustionReference';
 import { CombustionComparisonCard } from './CombustionComparisonCard';
 import { MonthlyCostChart } from './MonthlyCostChart';
+import { UsageComparisonCard } from './UsageComparisonCard';
 
 export type DashboardOverviewProps = {
   onAddRecharge: () => void;
@@ -70,6 +76,8 @@ export function DashboardOverview({
   };
   const summary = computeSummary(input);
   const months = computeMonthlyBreakdown(input);
+  const usageRows = computeUsageBreakdown(input);
+  const carConsumption = computeCarReportedConsumption(recharges.data);
 
   const perKm = (cents: number | null) =>
     cents === null
@@ -101,6 +109,13 @@ export function DashboardOverview({
                   value: formatNumber(summary.consumptionKwhPer100Km, 1),
                 })
           }
+          caption={
+            carConsumption
+              ? t('dashboard.consumptionCarCaption', {
+                  value: formatNumber(carConsumption.consumptionKwhPer100Km, 1),
+                })
+              : t('dashboard.consumptionCaption')
+          }
         />
       </View>
       <View style={styles.row}>
@@ -126,6 +141,7 @@ export function DashboardOverview({
         reference={reference.data}
         onConfigure={onOpenSettings}
       />
+      <UsageComparisonCard rows={usageRows} />
       <MonthlyCostChart months={months} />
 
       <AppText variant="caption" color="textMuted">

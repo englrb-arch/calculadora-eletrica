@@ -1,9 +1,17 @@
 // Only the fields the calculations need, so the dashboard doesn't depend on other features' models.
+export const usageKinds = ['city', 'highway', 'mixed'] as const;
+export type UsageKind = (typeof usageKinds)[number];
+
 export type RechargeEntry = {
   date: string;
   odometerKm: number;
   energyKwh: number;
   costCents: number;
+  /** How the car was used since the previous recharge. */
+  usage?: UsageKind;
+  /** The car's own trip screen since the previous recharge. */
+  panelDistanceKm?: number;
+  panelConsumptionKwhPer100Km?: number;
 };
 
 export type ExpenseEntry = {
@@ -120,4 +128,62 @@ export function computeMonthlyBreakdown({
   return [...byMonth.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([month, totals]) => ({ month, ...totals }));
+}
+
+export type UsageTotals = {
+  usage: UsageKind;
+  distanceKm: number;
+  energyKwh: number;
+  energyCostCents: number;
+  consumptionKwhPer100Km: number;
+  energyCostPerKmCents: number;
+};
+
+/**
+ * Consumption and energy cost per kind of use (city, highway, mixed), from the recharges where the
+ * use was informed. Kinds without distance are left out.
+ */
+export function computeUsageBreakdown({
+  initialOdometerKm,
+  recharges,
+}: Pick<MetricsInput, 'initialOdometerKm' | 'recharges'>): UsageTotals[] {
+  const segments = toSegments(initialOdometerKm, recharges);
+  return usageKinds.flatMap((usage) => {
+    const totals = emptyTotals();
+    segments
+      .filter((segment) => segment.usage === usage)
+      .forEach((segment) => addSegment(totals, segment));
+    if (totals.distanceKm === 0) return [];
+    return [
+      {
+        usage,
+        distanceKm: totals.distanceKm,
+        energyKwh: totals.energyKwh,
+        energyCostCents: totals.energyCostCents,
+        consumptionKwhPer100Km: (totals.energyKwh * 100) / totals.distanceKm,
+        energyCostPerKmCents: totals.energyCostCents / totals.distanceKm,
+      },
+    ];
+  });
+}
+
+/**
+ * Average consumption reported by the car's trip screen, weighted by the distance of each trip.
+ * It measures energy leaving the battery, so it is lower than the consumption from recharges,
+ * which also pays for the energy lost while charging.
+ */
+export function computeCarReportedConsumption(
+  recharges: readonly RechargeEntry[],
+): { consumptionKwhPer100Km: number; distanceKm: number } | null {
+  let distanceKm = 0;
+  let energyKwh = 0;
+  for (const { panelDistanceKm, panelConsumptionKwhPer100Km } of recharges) {
+    if (panelDistanceKm && panelConsumptionKwhPer100Km !== undefined) {
+      distanceKm += panelDistanceKm;
+      energyKwh += (panelDistanceKm * panelConsumptionKwhPer100Km) / 100;
+    }
+  }
+  return distanceKm > 0
+    ? { consumptionKwhPer100Km: (energyKwh * 100) / distanceKm, distanceKm }
+    : null;
 }

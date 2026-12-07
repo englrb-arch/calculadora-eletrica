@@ -58,7 +58,7 @@ test('recharges are exported as a CSV download', async ({ page }) => {
 
   expect(download.suggestedFilename()).toMatch(/^recargas-\d{4}-\d{2}-\d{2}\.csv$/);
   const content = await readFile(await download.path(), 'utf8');
-  expect(content).toContain('20/11/2026;Casa;30,5;27,45;0,90;15300;;;Carregador');
+  expect(content).toContain('20/11/2026;Casa;30,5;27,45;0,90;15300;;;Carregador;;;;;');
 });
 
 test('a deep link to a screen opens it directly', async ({ page }) => {

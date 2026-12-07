@@ -10,6 +10,8 @@ export type ChoiceChipsProps<T extends string> = {
   options: readonly ChoiceOption<T>[];
   value: T | undefined;
   onChange: (value: T) => void;
+  /** When set, tapping the selected option clears the choice. */
+  onClear?: () => void;
   error?: string;
 };
 
@@ -19,6 +21,7 @@ export function ChoiceChips<T extends string>({
   options,
   value,
   onChange,
+  onClear,
   error,
 }: ChoiceChipsProps<T>) {
   return (
@@ -35,7 +38,7 @@ export function ChoiceChips<T extends string>({
               accessibilityRole="radio"
               accessibilityLabel={option.label}
               accessibilityState={{ checked: selected }}
-              onPress={() => onChange(option.value)}
+              onPress={() => (selected && onClear ? onClear() : onChange(option.value))}
               style={({ pressed }) => [
                 styles.chip,
                 selected && styles.chipSelected,

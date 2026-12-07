@@ -34,8 +34,10 @@ describe('ExportRechargesButton', () => {
       mimeType: 'text/csv',
       content:
         '\uFEFFData;Local;Energia (kWh);Valor (R$);Preço por kWh (R$);Odômetro (km);' +
-        'Bateria antes (%);Bateria depois (%);Origem da energia\r\n' +
-        '20/11/2026;Casa;30,5;27,45;0,90;15200;;;Carregador',
+        'Bateria antes (%);Bateria depois (%);Origem da energia;Uso;' +
+        'Km (painel do carro);Consumo kWh/100km (painel do carro);' +
+        'Velocidade média km/h (painel do carro);Ar-condicionado % (painel do carro)\r\n' +
+        '20/11/2026;Casa;30,5;27,45;0,90;15200;;;Carregador;;;;;',
     });
   });
 

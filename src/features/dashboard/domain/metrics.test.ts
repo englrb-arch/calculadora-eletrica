@@ -1,4 +1,9 @@
-import { computeMonthlyBreakdown, computeSummary } from './metrics';
+import {
+  computeCarReportedConsumption,
+  computeMonthlyBreakdown,
+  computeSummary,
+  computeUsageBreakdown,
+} from './metrics';
 
 const initialOdometerKm = 1000;
 
@@ -109,5 +114,87 @@ describe('computeMonthlyBreakdown', () => {
 
   it('returns no months when there is no data', () => {
     expect(computeMonthlyBreakdown({ initialOdometerKm, recharges: [], expenses: [] })).toEqual([]);
+  });
+});
+
+describe('computeUsageBreakdown', () => {
+  it('splits consumption and cost per km by the kind of use informed', () => {
+    const breakdown = computeUsageBreakdown({
+      initialOdometerKm,
+      recharges: [
+        // 200 km in town: 24 kWh, R$ 21,60.
+        { date: '2026-01-10', odometerKm: 1200, energyKwh: 24, costCents: 2160, usage: 'city' },
+        // 300 km on the highway: 48 kWh, R$ 43,20.
+        { date: '2026-01-20', odometerKm: 1500, energyKwh: 48, costCents: 4320, usage: 'highway' },
+        // Not informed: left out.
+        { date: '2026-01-30', odometerKm: 1700, energyKwh: 30, costCents: 2700 },
+        // Another 100 km in town: 10 kWh, R$ 9,00.
+        { date: '2026-02-05', odometerKm: 1800, energyKwh: 10, costCents: 900, usage: 'city' },
+      ],
+    });
+
+    expect(breakdown).toEqual([
+      {
+        usage: 'city',
+        distanceKm: 300,
+        energyKwh: 34,
+        energyCostCents: 3060,
+        consumptionKwhPer100Km: (34 * 100) / 300,
+        energyCostPerKmCents: 10.2,
+      },
+      {
+        usage: 'highway',
+        distanceKm: 300,
+        energyKwh: 48,
+        energyCostCents: 4320,
+        consumptionKwhPer100Km: 16,
+        energyCostPerKmCents: 14.4,
+      },
+    ]);
+  });
+
+  it('is empty when no recharge says how the car was used', () => {
+    expect(
+      computeUsageBreakdown({
+        initialOdometerKm,
+        recharges: [{ date: '2026-01-10', odometerKm: 1200, energyKwh: 24, costCents: 2160 }],
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('computeCarReportedConsumption', () => {
+  it('averages the trip screen consumption weighted by each trip distance', () => {
+    const result = computeCarReportedConsumption([
+      {
+        date: '2026-01-10',
+        odometerKm: 1200,
+        energyKwh: 24,
+        costCents: 0,
+        panelDistanceKm: 200,
+        panelConsumptionKwhPer100Km: 12,
+      },
+      {
+        date: '2026-01-20',
+        odometerKm: 1300,
+        energyKwh: 18,
+        costCents: 0,
+        panelDistanceKm: 100,
+        panelConsumptionKwhPer100Km: 15,
+      },
+      // Missing the consumption: ignored.
+      { date: '2026-01-30', odometerKm: 1400, energyKwh: 18, costCents: 0, panelDistanceKm: 100 },
+    ]);
+
+    // (200 × 12 + 100 × 15) ÷ 300 = 13 kWh/100 km.
+    expect(result).toEqual({ consumptionKwhPer100Km: 13, distanceKm: 300 });
+  });
+
+  it('is null when the car panel was never informed', () => {
+    expect(
+      computeCarReportedConsumption([
+        { date: '2026-01-10', odometerKm: 1200, energyKwh: 24, costCents: 0 },
+      ]),
+    ).toBeNull();
   });
 });

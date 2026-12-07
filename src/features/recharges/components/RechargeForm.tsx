@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { formatNumber } from '@/shared/lib/format';
 import { maskDateInput } from '@/shared/lib/forms/dateInput';
-import { parseIntegerInput } from '@/shared/lib/forms/numberInput';
+import { parseDecimalInput, parseIntegerInput } from '@/shared/lib/forms/numberInput';
 import { AppText, Button, Card, spacing, type ChoiceOption } from '@/shared/ui';
 import { FormChoiceChips } from '@/shared/ui/form/FormChoiceChips';
 import { FormTextField } from '@/shared/ui/form/FormTextField';
@@ -24,6 +24,7 @@ import {
   type RechargeFormInput,
   type RechargeFormValues,
 } from '../domain/rechargeForm';
+import { rechargeUsages, suggestUsage, type RechargeUsage } from '../domain/usage';
 
 export type RechargeFormProps = {
   defaultValues: RechargeFormInput;
@@ -61,6 +62,23 @@ export function RechargeForm({
     if (byBattery && getValues('cost') === '') setValue('costMode', 'perKwh');
   }, [byBattery, getValues, setValue]);
 
+  // Suggest the kind of use from the car's average speed, unless the user picked another one.
+  const averageSpeed = parseDecimalInput(useWatch({ control, name: 'panelAverageSpeedKmh' }));
+  const usage = useWatch({ control, name: 'usage' });
+  const suggestedUsage = averageSpeed ? suggestUsage(averageSpeed) : null;
+  const lastSuggestion = useRef<RechargeUsage | null>(null);
+  useEffect(() => {
+    const current = getValues('usage');
+    if (suggestedUsage && (current === '' || current === lastSuggestion.current)) {
+      setValue('usage', suggestedUsage);
+    }
+    lastSuggestion.current = suggestedUsage;
+  }, [suggestedUsage, getValues, setValue]);
+
+  const usageOptions: ChoiceOption<RechargeUsage | ''>[] = rechargeUsages.map((value) => ({
+    value,
+    label: t(`recharges.usages.${value}`),
+  }));
   const locationOptions: ChoiceOption<ChargeLocation>[] = chargeLocations.map((value) => ({
     value,
     label: t(`recharges.locations.${value}`),
@@ -178,6 +196,67 @@ export function RechargeForm({
         placeholder={t('recharges.fields.odometerPlaceholder')}
         inputMode="numeric"
       />
+
+      <View style={styles.section}>
+        <AppText variant="subtitle" accessibilityRole="header">
+          {t('recharges.fields.panelTitle')}
+        </AppText>
+        <AppText variant="caption" color="textMuted">
+          {t('recharges.fields.panelIntro')}
+        </AppText>
+      </View>
+      <View style={styles.row}>
+        <View style={styles.rowItem}>
+          <FormTextField
+            control={control}
+            name="panelDistanceKm"
+            label={t('recharges.fields.panelDistance')}
+            placeholder={t('recharges.fields.panelDistancePlaceholder')}
+            inputMode="decimal"
+          />
+        </View>
+        <View style={styles.rowItem}>
+          <FormTextField
+            control={control}
+            name="panelConsumptionKwhPer100Km"
+            label={t('recharges.fields.panelConsumption')}
+            placeholder={t('recharges.fields.panelConsumptionPlaceholder')}
+            inputMode="decimal"
+          />
+        </View>
+      </View>
+      <View style={styles.row}>
+        <View style={styles.rowItem}>
+          <FormTextField
+            control={control}
+            name="panelAverageSpeedKmh"
+            label={t('recharges.fields.panelSpeed')}
+            placeholder={t('recharges.fields.panelSpeedPlaceholder')}
+            inputMode="decimal"
+          />
+        </View>
+        <View style={styles.rowItem}>
+          <FormTextField
+            control={control}
+            name="panelAcPercent"
+            label={t('recharges.fields.panelAc')}
+            placeholder={t('recharges.fields.panelAcPlaceholder')}
+            inputMode="numeric"
+          />
+        </View>
+      </View>
+      <FormChoiceChips
+        control={control}
+        name="usage"
+        label={t('recharges.fields.usage')}
+        options={usageOptions}
+        clearTo=""
+      />
+      <AppText variant="caption" color="textMuted">
+        {suggestedUsage && usage === suggestedUsage
+          ? t('recharges.fields.usageSuggested', { speed: formatNumber(averageSpeed ?? 0) })
+          : t('recharges.fields.usageHint')}
+      </AppText>
       <Button label={t('common.save')} loading={submitting} onPress={() => void submit()} />
     </View>
   );
@@ -244,5 +323,9 @@ const styles = StyleSheet.create({
   },
   rowItem: {
     flex: 1,
+  },
+  section: {
+    gap: spacing.xs,
+    marginTop: spacing.sm,
   },
 });

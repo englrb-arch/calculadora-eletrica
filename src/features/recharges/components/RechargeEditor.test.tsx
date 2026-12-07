@@ -126,6 +126,50 @@ describe('RechargeEditor', () => {
     expect(screen.getByRole('radio', { name: 'Pela % da bateria' })).toBeChecked();
   });
 
+  it('saves the car panel figures, suggesting the use from the average speed', async () => {
+    const { rechargeRepository, user } = await renderEditor();
+
+    await user.type(screen.getByLabelText('Energia (kWh)'), '30');
+    await user.type(screen.getByLabelText('Valor pago (R$)'), '27');
+    await user.type(screen.getByLabelText('Odômetro (km)'), '15300');
+    await user.type(screen.getByLabelText('Km rodados'), '199,0');
+    await user.type(screen.getByLabelText('Consumo (kWh/100km)'), '13,5');
+    await user.type(screen.getByLabelText('Velocidade média (km/h)'), '57');
+    await user.type(screen.getByLabelText('Ar-condicionado (%)'), '1');
+
+    expect(screen.getByRole('radio', { name: 'Misto' })).toBeChecked();
+    expect(screen.getByText(/Sugerido pela velocidade média de 57 km\/h/)).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Salvar' }));
+
+    const [saved] = await rechargeRepository.list();
+    expect(saved).toMatchObject({
+      usage: 'mixed',
+      panelDistanceKm: 199,
+      panelConsumptionKwhPer100Km: 13.5,
+      panelAverageSpeedKmh: 57,
+      panelAcPercent: 1,
+    });
+  });
+
+  it('keeps the use the user picked when the speed changes', async () => {
+    const { user } = await renderEditor();
+
+    await user.press(screen.getByRole('radio', { name: 'Estrada' }));
+    await user.type(screen.getByLabelText('Velocidade média (km/h)'), '30');
+
+    expect(screen.getByRole('radio', { name: 'Estrada' })).toBeChecked();
+  });
+
+  it('lets the use be cleared', async () => {
+    const { user } = await renderEditor();
+
+    await user.press(screen.getByRole('radio', { name: 'Cidade' }));
+    await user.press(screen.getByRole('radio', { name: 'Cidade' }));
+
+    expect(screen.getByRole('radio', { name: 'Cidade' })).not.toBeChecked();
+  });
+
   it('refuses an odometer below an earlier recharge, explaining the limit', async () => {
     const { onDone, rechargeRepository, user } = await renderEditor({ recharges: [existing] });
 

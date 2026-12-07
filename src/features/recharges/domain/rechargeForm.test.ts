@@ -21,6 +21,11 @@ const filled: RechargeFormInput = {
   odometerKm: '15.200',
   startPercent: '',
   endPercent: '',
+  usage: '',
+  panelDistanceKm: '',
+  panelConsumptionKwhPer100Km: '',
+  panelAverageSpeedKmh: '',
+  panelAcPercent: '',
 };
 
 function messagesOf(input: RechargeFormInput) {
@@ -145,6 +150,43 @@ describe('rechargeFormSchema, by battery percentage', () => {
   });
 });
 
+describe('rechargeFormSchema, car panel and usage', () => {
+  it('reads the trip screen figures typed the Brazilian way', () => {
+    const values = rechargeFormSchema.parse({
+      ...filled,
+      usage: 'mixed',
+      panelDistanceKm: '199,0',
+      panelConsumptionKwhPer100Km: '13,5',
+      panelAverageSpeedKmh: '57',
+      panelAcPercent: '1',
+    });
+    expect(values).toMatchObject({
+      usage: 'mixed',
+      panelDistanceKm: 199,
+      panelConsumptionKwhPer100Km: 13.5,
+      panelAverageSpeedKmh: 57,
+      panelAcPercent: 1,
+    });
+  });
+
+  it('leaves them out when not informed', () => {
+    expect(rechargeFormSchema.parse(filled)).toMatchObject({
+      usage: undefined,
+      panelDistanceKm: undefined,
+      panelConsumptionKwhPer100Km: undefined,
+    });
+  });
+
+  it('rejects implausible figures', () => {
+    expect(
+      messagesOf({ ...filled, panelConsumptionKwhPer100Km: '135', panelDistanceKm: 'muito' }),
+    ).toEqual({
+      panelConsumptionKwhPer100Km: 'validation.tooLarge',
+      panelDistanceKm: 'validation.invalidNumber',
+    });
+  });
+});
+
 describe('toRechargeFormInput', () => {
   it('starts a new recharge today, at home, by total amount', () => {
     expect(toRechargeFormInput(null, '2026-12-03')).toEqual({
@@ -157,6 +199,11 @@ describe('toRechargeFormInput', () => {
       odometerKm: '',
       startPercent: '',
       endPercent: '',
+      usage: '',
+      panelDistanceKm: '',
+      panelConsumptionKwhPer100Km: '',
+      panelAverageSpeedKmh: '',
+      panelAcPercent: '',
     });
   });
 
@@ -178,6 +225,11 @@ describe('toRechargeFormInput', () => {
       odometerKm: '15200',
       startPercent: '20',
       endPercent: '',
+      usage: '',
+      panelDistanceKm: '',
+      panelConsumptionKwhPer100Km: '',
+      panelAverageSpeedKmh: '',
+      panelAcPercent: '',
     });
   });
 
@@ -194,6 +246,19 @@ describe('toRecharge', () => {
   it('round-trips an existing recharge through the form', () => {
     const values = rechargeFormSchema.parse(toRechargeFormInput(recharge, '2026-12-03'));
     expect(toRecharge(values, { id: 'r1', vehicleId: 'v1' })).toEqual(recharge);
+  });
+
+  it('round-trips the car panel figures and the usage', () => {
+    const withPanel: Recharge = {
+      ...recharge,
+      usage: 'highway',
+      panelDistanceKm: 199,
+      panelConsumptionKwhPer100Km: 13.5,
+      panelAverageSpeedKmh: 72,
+      panelAcPercent: 1,
+    };
+    const values = rechargeFormSchema.parse(toRechargeFormInput(withPanel, '2026-12-03'));
+    expect(toRecharge(values, { id: 'r1', vehicleId: 'v1' })).toEqual(withPanel);
   });
 
   it('round-trips a recharge informed by battery percentage', () => {

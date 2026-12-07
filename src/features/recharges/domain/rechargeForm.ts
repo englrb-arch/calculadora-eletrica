@@ -5,6 +5,7 @@ import {
   dateField,
   decimalField,
   integerField,
+  optionalDecimalField,
   optionalPercentField,
 } from '@/shared/lib/forms/fields';
 import {
@@ -16,6 +17,7 @@ import {
 
 import { energyFromBatteryPercent } from './batteryEnergy';
 import { chargeLocations, costCentsFromUnitPrice, rechargeSchema, type Recharge } from './recharge';
+import { rechargeUsages } from './usage';
 
 /** How the user informs the cost: the amount paid, or the price per kWh. */
 export const costModes = ['total', 'perKwh'] as const;
@@ -42,6 +44,14 @@ export function createRechargeFormSchema(battery: BatteryInfo) {
       odometerKm: integerField(),
       startPercent: optionalPercentField(),
       endPercent: optionalPercentField(),
+      // Empty means "not informed"; the chips can also be cleared.
+      usage: z
+        .union([z.literal(''), z.enum(rechargeUsages)])
+        .transform((value) => value || undefined),
+      panelDistanceKm: optionalDecimalField({ max: 2000 }),
+      panelConsumptionKwhPer100Km: optionalDecimalField({ max: 100 }),
+      panelAverageSpeedKmh: optionalDecimalField({ max: 200 }),
+      panelAcPercent: optionalPercentField(),
     })
     .transform(({ cost, costMode, energyMode, energyKwh, ...values }, ctx) => {
       let costCents = 0;
@@ -139,6 +149,11 @@ export function toRechargeFormInput(
       odometerKm: '',
       startPercent: '',
       endPercent: '',
+      usage: '',
+      panelDistanceKm: '',
+      panelConsumptionKwhPer100Km: '',
+      panelAverageSpeedKmh: '',
+      panelAcPercent: '',
     };
   }
   const estimated = recharge.energySource === 'batteryEstimate';
@@ -152,7 +167,16 @@ export function toRechargeFormInput(
     odometerKm: String(recharge.odometerKm),
     startPercent: recharge.startPercent?.toString() ?? '',
     endPercent: recharge.endPercent?.toString() ?? '',
+    usage: recharge.usage ?? '',
+    panelDistanceKm: optionalDecimalText(recharge.panelDistanceKm),
+    panelConsumptionKwhPer100Km: optionalDecimalText(recharge.panelConsumptionKwhPer100Km),
+    panelAverageSpeedKmh: optionalDecimalText(recharge.panelAverageSpeedKmh),
+    panelAcPercent: recharge.panelAcPercent?.toString() ?? '',
   };
+}
+
+function optionalDecimalText(value: number | undefined): string {
+  return value === undefined ? '' : formatDecimalInput(value);
 }
 
 export function toRecharge(

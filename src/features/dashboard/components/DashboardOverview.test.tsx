@@ -60,10 +60,12 @@ async function renderDashboard({
   withVehicle = true,
   withRecharges = true,
   reference = null,
+  recharges: rechargeData = recharges,
 }: {
   withVehicle?: boolean;
   withRecharges?: boolean;
   reference?: CombustionReference | null;
+  recharges?: Recharge[];
 } = {}) {
   const storage = createMemoryKeyValueStorage();
   const repositories = {
@@ -73,7 +75,7 @@ async function renderDashboard({
     reference: createCombustionReferenceRepository(storage),
   };
   if (withVehicle) await repositories.vehicle.save(vehicle);
-  if (withRecharges) for (const item of recharges) await repositories.recharges.save(item);
+  if (withRecharges) for (const item of rechargeData) await repositories.recharges.save(item);
   for (const item of expenses) await repositories.expenses.save(item);
   if (reference) await repositories.reference.save(reference);
 
@@ -123,9 +125,42 @@ describe('DashboardOverview', () => {
     // 500 km, 60 kWh, R$ 54,00 of energy and R$ 50,00 of other expenses.
     expect(await screen.findByLabelText(money('Custo total por km, R$ 0,21/km'))).toBeOnTheScreen();
     expect(screen.getByLabelText(money('Energia por km, R$ 0,11/km'))).toBeOnTheScreen();
-    expect(screen.getByLabelText('Consumo médio, 12,0 kWh/100km')).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(/^Consumo médio, 12,0 kWh\/100km, Pelas recargas/),
+    ).toBeOnTheScreen();
     expect(screen.getByLabelText('Km rodados, 500 km')).toBeOnTheScreen();
     expect(screen.getByLabelText(money('Gasto total, R$ 104,00'))).toBeOnTheScreen();
+  });
+
+  it('compares city and highway use, and shows the car panel consumption', async () => {
+    await renderDashboard({
+      recharges: [
+        { ...recharges[0]!, usage: 'city', panelDistanceKm: 200, panelConsumptionKwhPer100Km: 11 },
+        {
+          ...recharges[1]!,
+          usage: 'highway',
+          panelDistanceKm: 300,
+          panelConsumptionKwhPer100Km: 11,
+        },
+      ],
+    });
+
+    // City: 200 km, 24 kWh, R$ 21,60. Highway: 300 km, 36 kWh, R$ 32,40.
+    expect(
+      await screen.findByLabelText(/Cidade: 12,0 kWh\/100km, R\$\s0,11 por km, 200 km/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(/Estrada: 12,0 kWh\/100km, R\$\s0,11 por km, 300 km/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(/Consumo médio, 12,0 kWh\/100km, Painel do carro: 11,0/),
+    ).toBeOnTheScreen();
+  });
+
+  it('explains how to compare city and highway when no use was marked', async () => {
+    await renderDashboard();
+
+    expect(await screen.findByText(/Marque o uso \(Cidade, Estrada ou Misto\)/)).toBeOnTheScreen();
   });
 
   it('breaks costs down by month', async () => {

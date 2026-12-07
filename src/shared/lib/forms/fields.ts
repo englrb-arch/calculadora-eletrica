@@ -78,3 +78,23 @@ export function moneyField() {
     })
     .pipe(z.number().positive({ error: 'validation.mustBePositive' }));
 }
+
+/** An optional non-negative decimal (e.g. km shown by the car); empty text means "not informed". */
+export function optionalDecimalField({ max }: { max: number }) {
+  return z
+    .string()
+    .trim()
+    .transform((text, ctx) => {
+      if (text === '') return undefined;
+      const value = parseDecimalInput(text);
+      if (value === null) {
+        ctx.addIssue({ code: 'custom', message: 'validation.invalidNumber' });
+        return z.NEVER;
+      }
+      if (value > max) {
+        ctx.addIssue({ code: 'custom', message: 'validation.tooLarge' });
+        return z.NEVER;
+      }
+      return value;
+    });
+}

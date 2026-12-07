@@ -20,7 +20,10 @@ export function RechargeListItem({ recharge, onPress }: RechargeListItemProps) {
     recharge.energySource === 'batteryEstimate'
       ? t('recharges.item.energyEstimated', { kwh })
       : t('recharges.item.energy', { kwh });
-  const odometer = t('recharges.item.odometer', { km: formatNumber(recharge.odometerKm) });
+  const odometerKm = t('recharges.item.odometer', { km: formatNumber(recharge.odometerKm) });
+  const odometer = recharge.usage
+    ? `${odometerKm} · ${t(`recharges.usages.${recharge.usage}`)}`
+    : odometerKm;
   const isFree = recharge.location === 'free';
   const cost = isFree ? t('recharges.item.free') : formatCurrency(recharge.costCents);
   const pricePerKwh = isFree

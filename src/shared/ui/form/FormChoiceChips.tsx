@@ -8,6 +8,8 @@ export type FormChoiceChipsProps<T extends FieldValues, TValue extends string, T
   name: FieldPathByValue<T, TValue>;
   label: string;
   options: readonly ChoiceOption<TValue>[];
+  /** Makes the choice optional: tapping the selected option sets the field to this value. */
+  clearTo?: TValue;
 };
 
 /** ChoiceChips bound to a react-hook-form field holding one of the options' values. */
@@ -16,6 +18,7 @@ export function FormChoiceChips<T extends FieldValues, TValue extends string, TO
   name,
   label,
   options,
+  clearTo,
 }: FormChoiceChipsProps<T, TValue, TOutput>) {
   const errorText = useFieldErrorText();
   return (
@@ -28,6 +31,7 @@ export function FormChoiceChips<T extends FieldValues, TValue extends string, TO
           options={options}
           value={field.value}
           onChange={field.onChange}
+          onClear={clearTo === undefined ? undefined : () => field.onChange(clearTo)}
           error={errorText(fieldState.error)}
         />
       )}
