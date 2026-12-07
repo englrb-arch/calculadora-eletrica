@@ -6,8 +6,16 @@ import {
   createCombustionReferenceRepository,
 } from '@/features/dashboard';
 import { createExpenseRepository, ExpenseRepositoryProvider } from '@/features/expenses';
+import {
+  AccessCodeRepositoryProvider,
+  createAccessCodeRepository,
+  createHttpPanelReader,
+  disabledPanelReader,
+  PanelReaderProvider,
+} from '@/features/panelPhoto';
 import { createRechargeRepository, RechargeRepositoryProvider } from '@/features/recharges';
 import { createVehicleRepository, VehicleRepositoryProvider } from '@/features/vehicle';
+import { env } from '@/shared/config/env';
 import { consoleLogger } from '@/shared/lib/logger';
 import { createQueryClient } from '@/shared/lib/queryClient';
 import { asyncKeyValueStorage } from '@/shared/lib/storage';
@@ -23,7 +31,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
     recharges: createRechargeRepository(asyncKeyValueStorage),
     expenses: createExpenseRepository(asyncKeyValueStorage),
     combustionReference: createCombustionReferenceRepository(asyncKeyValueStorage),
+    accessCode: createAccessCodeRepository(asyncKeyValueStorage),
   }));
+  const [panelReader] = useState(() =>
+    env.EXPO_PUBLIC_PHOTO_READER_URL
+      ? createHttpPanelReader(env.EXPO_PUBLIC_PHOTO_READER_URL)
+      : disabledPanelReader,
+  );
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -31,7 +45,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <RechargeRepositoryProvider value={repositories.recharges}>
           <ExpenseRepositoryProvider value={repositories.expenses}>
             <CombustionReferenceRepositoryProvider value={repositories.combustionReference}>
-              {children}
+              <AccessCodeRepositoryProvider value={repositories.accessCode}>
+                <PanelReaderProvider value={panelReader}>{children}</PanelReaderProvider>
+              </AccessCodeRepositoryProvider>
             </CombustionReferenceRepositoryProvider>
           </ExpenseRepositoryProvider>
         </RechargeRepositoryProvider>

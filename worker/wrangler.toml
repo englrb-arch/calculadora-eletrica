@@ -1,0 +1,9 @@
+# Cloudflare Worker that reads the car's trip screen from a photo.
+# Secrets (set by the deploy workflow): ANTHROPIC_API_KEY, PHOTO_ACCESS_CODE.
+name = "calculadora-eletrica-foto"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ALLOWED_ORIGINS = "https://englrb-arch.github.io,http://localhost:8081,http://localhost:4173"

@@ -13,6 +13,6 @@ module.exports = defineConfig([
     },
   },
   {
-    ignores: ['dist/*', 'coverage/*', '.expo/*'],
+    ignores: ['dist/*', 'coverage/*', '.expo/*', 'worker/*'],
   },
 ]);

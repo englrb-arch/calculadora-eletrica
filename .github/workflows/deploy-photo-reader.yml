@@ -1,0 +1,55 @@
+name: Deploy photo reader (Cloudflare Worker)
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/deploy-photo-reader.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      PHOTO_ACCESS_CODE: ${{ secrets.PHOTO_ACCESS_CODE }}
+    steps:
+      - uses: actions/checkout@v4
+      # The photo reader is optional: without its secrets, skip instead of failing.
+      - id: secrets
+        name: Check the repository secrets
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ANTHROPIC_API_KEY PHOTO_ACCESS_CODE; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Missing repository secrets:$missing. The photo reader was not deployed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.secrets.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - if: steps.secrets.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.secrets.outputs.ready == 'true'
+        run: npm test
+      - if: steps.secrets.outputs.ready == 'true'
+        run: npx wrangler deploy
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Store the secrets in the Worker
+        run: |
+          printf '%s' "$ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY
+          printf '%s' "$PHOTO_ACCESS_CODE" | npx wrangler secret put PHOTO_ACCESS_CODE

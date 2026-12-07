@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { CombustionReferenceSettings } from '@/features/dashboard';
 import { ExportExpensesButton } from '@/features/expenses';
+import { PanelPhotoSettings } from '@/features/panelPhoto';
 import { ExportRechargesButton, useLowestRechargeOdometer } from '@/features/recharges';
 import { VehicleSettings } from '@/features/vehicle';
 import { AppText, Card, ScrollScreen } from '@/shared/ui';
@@ -13,6 +14,7 @@ export default function SettingsScreen() {
     <ScrollScreen>
       <VehicleSettings maxInitialOdometerKm={lowestRechargeOdometerKm} />
       <CombustionReferenceSettings />
+      <PanelPhotoSettings />
       <Card>
         <AppText variant="subtitle" accessibilityRole="header">
           {t('dataExport.title')}

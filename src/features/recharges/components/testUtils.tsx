@@ -5,6 +5,13 @@ import {
   VehicleRepositoryProvider,
   type Vehicle,
 } from '@/features/vehicle';
+import {
+  AccessCodeRepositoryProvider,
+  createAccessCodeRepository,
+  disabledPanelReader,
+  PanelReaderProvider,
+  type PanelReader,
+} from '@/features/panelPhoto';
 import { createMemoryKeyValueStorage } from '@/shared/lib/storage';
 import { createQueryTestWrapper } from '@/shared/testing/createQueryTestWrapper';
 
@@ -25,16 +32,29 @@ export const testVehicle: Vehicle = {
 export async function setupRecharges({
   vehicle = testVehicle,
   recharges = [],
-}: { vehicle?: Vehicle | null; recharges?: Recharge[] } = {}) {
+  panelReader = disabledPanelReader,
+  accessCode,
+}: {
+  vehicle?: Vehicle | null;
+  recharges?: Recharge[];
+  panelReader?: PanelReader;
+  accessCode?: string;
+} = {}) {
   const storage = createMemoryKeyValueStorage();
   const vehicleRepository = createVehicleRepository(storage);
   const rechargeRepository = createRechargeRepository(storage);
   if (vehicle) await vehicleRepository.save(vehicle);
   for (const recharge of recharges) await rechargeRepository.save(recharge);
+  const accessCodeRepository = createAccessCodeRepository(storage);
+  if (accessCode) await accessCodeRepository.save(accessCode);
 
   const wrapper = createQueryTestWrapper((children: ReactNode) => (
     <VehicleRepositoryProvider value={vehicleRepository}>
-      <RechargeRepositoryProvider value={rechargeRepository}>{children}</RechargeRepositoryProvider>
+      <RechargeRepositoryProvider value={rechargeRepository}>
+        <AccessCodeRepositoryProvider value={accessCodeRepository}>
+          <PanelReaderProvider value={panelReader}>{children}</PanelReaderProvider>
+        </AccessCodeRepositoryProvider>
+      </RechargeRepositoryProvider>
     </VehicleRepositoryProvider>
   ));
   return { wrapper, rechargeRepository };

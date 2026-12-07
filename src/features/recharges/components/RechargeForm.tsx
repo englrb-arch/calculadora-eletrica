@@ -4,6 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { PanelPhotoButton } from '@/features/panelPhoto';
 import { formatNumber } from '@/shared/lib/format';
 import { maskDateInput } from '@/shared/lib/forms/dateInput';
 import { parseDecimalInput, parseIntegerInput } from '@/shared/lib/forms/numberInput';
@@ -206,6 +207,13 @@ export function RechargeForm({
           {t('recharges.fields.panelIntro')}
         </AppText>
       </View>
+      <PanelPhotoButton
+        onRead={(values) => {
+          for (const [field, value] of Object.entries(values) as [keyof typeof values, string][]) {
+            setValue(field, value, { shouldValidate: true, shouldDirty: true });
+          }
+        }}
+      />
       <View style={styles.row}>
         <View style={styles.rowItem}>
           <FormTextField

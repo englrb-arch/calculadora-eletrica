@@ -57,6 +57,24 @@ Todo push no `main` roda as verificações e publica a versão web no GitHub Pag
 (`.github/workflows/deploy.yml`). Para funcionar, o repositório precisa ser público e, em
 **Settings → Pages → Build and deployment**, a origem deve ser **GitHub Actions**.
 
+## Leitura por foto (opcional)
+
+O botão **Preencher pela foto** (na recarga) lê a tela de estatísticas do carro com o Claude, da
+Anthropic. A chave da API fica num pequeno servidor (Cloudflare Worker, pasta `worker/`), nunca no
+app. Para ativar:
+
+1. **Anthropic:** em console.anthropic.com, crie a conta, adicione créditos, crie uma API key e
+   defina um limite de gasto mensal.
+2. **Cloudflare:** em dash.cloudflare.com, crie a conta gratuita; anote o Account ID e crie um API
+   token com o modelo **Edit Cloudflare Workers**.
+3. **GitHub:** em Settings → Secrets and variables → Actions, crie os secrets
+   `ANTHROPIC_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `PHOTO_ACCESS_CODE`
+   (um código que você inventa e depois digita em Ajustes no app).
+4. Rode o workflow **Deploy photo reader** e coloque o endereço do Worker em
+   `EXPO_PUBLIC_PHOTO_READER_URL` no `.github/workflows/deploy.yml`.
+
+Sem o endereço configurado, o recurso fica escondido no app.
+
 ## Estrutura
 
 ```
@@ -69,6 +87,7 @@ src/
     lib/              i18n, storage, formatação, exportação de arquivos
     config/           variáveis de ambiente validadas com Zod
 e2e/                  testes de ponta a ponta (Playwright)
+worker/               servidor da leitura por foto (Cloudflare Worker + Claude)
 ```
 
 Regras de dependência e convenções completas estão em [AGENTS.md](AGENTS.md).

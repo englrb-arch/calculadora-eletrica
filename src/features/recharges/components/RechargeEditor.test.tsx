@@ -1,10 +1,24 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 
+import { PanelReaderError, type PanelReader } from '@/features/panelPhoto/services/panelReader';
+
 import type { Recharge } from '../domain/recharge';
 import { RechargeEditor } from './RechargeEditor';
 import { setupRecharges, testVehicle } from './testUtils';
 
 jest.mock('@/shared/lib/id', () => ({ createId: () => 'new-id' }));
+jest.mock('@/shared/lib/photo/pickPhoto', () => ({
+  pickPhoto: jest.fn().mockResolvedValue({ base64: 'Zm90bw==', mediaType: 'image/jpeg' }),
+}));
+
+const photoReader = (read: PanelReader['read']): PanelReader => ({ enabled: true, read });
+const readingFromPhoto = {
+  isTripScreen: true,
+  distanceKm: 199,
+  consumptionKwhPer100Km: 13.5,
+  averageSpeedKmh: 56,
+  acPercent: 1,
+};
 
 const existing: Recharge = {
   id: 'r1',
@@ -192,6 +206,45 @@ describe('RechargeEditor', () => {
     await user.press(screen.getByRole('radio', { name: 'Cidade' }));
 
     expect(screen.getByRole('radio', { name: 'Cidade' })).not.toBeChecked();
+  });
+
+  it('fills the car panel figures from a photo of the trip screen', async () => {
+    const read = jest.fn().mockResolvedValue(readingFromPhoto);
+    const { user } = await renderEditor({ panelReader: photoReader(read), accessCode: 'segredo' });
+
+    await user.press(await screen.findByRole('button', { name: 'Preencher pela foto' }));
+
+    expect(await screen.findByText(/Valores lidos da foto/)).toBeOnTheScreen();
+    expect(read).toHaveBeenCalledWith({ base64: 'Zm90bw==', mediaType: 'image/jpeg' }, 'segredo');
+    expect(screen.getByLabelText('Km rodados')).toHaveDisplayValue('199');
+    expect(screen.getByLabelText('Consumo (kWh/100km)')).toHaveDisplayValue('13,5');
+    expect(screen.getByLabelText('Velocidade média (km/h)')).toHaveDisplayValue('56');
+    expect(screen.getByLabelText('Ar-condicionado (%)')).toHaveDisplayValue('1');
+    expect(screen.getByRole('radio', { name: 'Misto' })).toBeChecked();
+  });
+
+  it('explains a failed photo reading', async () => {
+    const read = jest.fn().mockRejectedValue(new PanelReaderError('invalid_access_code'));
+    const { user } = await renderEditor({ panelReader: photoReader(read), accessCode: 'errado' });
+
+    await user.press(await screen.findByRole('button', { name: 'Preencher pela foto' }));
+
+    expect(
+      await screen.findByText('Código de acesso inválido. Confira em Ajustes.'),
+    ).toBeOnTheScreen();
+  });
+
+  it('asks for the access code before reading photos', async () => {
+    await renderEditor({ panelReader: photoReader(jest.fn()) });
+
+    expect(await screen.findByText(/informe o código de acesso em Ajustes/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Preencher pela foto' })).not.toBeOnTheScreen();
+  });
+
+  it('hides reading by photo when the app has no photo reader', async () => {
+    await renderEditor();
+
+    expect(screen.queryByRole('button', { name: 'Preencher pela foto' })).not.toBeOnTheScreen();
   });
 
   it('refuses an odometer below an earlier recharge, explaining the limit', async () => {

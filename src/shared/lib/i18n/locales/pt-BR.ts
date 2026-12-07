@@ -128,6 +128,27 @@ export const ptBR = {
       description: 'Descrição',
     },
   },
+  panelPhoto: {
+    button: 'Preencher pela foto',
+    needsCode: 'Para preencher pela foto, informe o código de acesso em Ajustes.',
+    read: 'Valores lidos da foto. Confira antes de salvar.',
+    errors: {
+      invalid_access_code: 'Código de acesso inválido. Confira em Ajustes.',
+      unreadable: 'Não consegui ler a foto. Tente outra, mais de frente e sem reflexo.',
+      not_trip_screen: 'A foto não parece ser a tela de estatísticas de uso do carro.',
+      image_too_large: 'A foto é grande demais. Tente outra.',
+      network: 'Sem conexão. Tente de novo.',
+      failed: 'A leitura falhou. Tente de novo.',
+    },
+    settingsTitle: 'Leitura por foto',
+    settingsIntro:
+      'Preenche os dados do painel do carro a partir de uma foto da tela de estatísticas. A foto é enviada para leitura por inteligência artificial (Claude, da Anthropic) e não é guardada pelo app.',
+    accessCode: 'Código de acesso',
+    accessCodeHint:
+      'O mesmo cadastrado como PHOTO_ACCESS_CODE no GitHub. Fica salvo só neste aparelho.',
+    saved: 'Código salvo.',
+    saveFailed: 'Não foi possível salvar. Tente novamente.',
+  },
   combustionSettings: {
     title: 'Comparação com combustão',
     intro: 'Usada no Painel para mostrar quanto você economiza.',
