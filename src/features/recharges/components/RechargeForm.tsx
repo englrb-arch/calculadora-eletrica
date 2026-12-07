@@ -15,6 +15,7 @@ import { translatedErrorType } from '@/shared/ui/form/useFieldErrorText';
 import { energyFromBatteryPercent } from '../domain/batteryEnergy';
 import { chargeLocations, type ChargeLocation } from '../domain/recharge';
 import {
+  batteryLossFor,
   costModes,
   createRechargeFormSchema,
   energyModes,
@@ -273,6 +274,7 @@ function BatteryEnergyPreview({
   const { t } = useTranslation();
   const start = parseIntegerInput(useWatch({ control, name: 'startPercent' }));
   const end = parseIntegerInput(useWatch({ control, name: 'endPercent' }));
+  const location = useWatch({ control, name: 'location' });
   const ready = start !== null && end !== null && start <= 100 && end <= 100 && end > start;
 
   if (!ready) {
@@ -283,9 +285,10 @@ function BatteryEnergyPreview({
     );
   }
 
+  const loss = batteryLossFor(battery, location);
   const energy = energyFromBatteryPercent({
     capacityKwh: battery.capacityKwh,
-    chargingLossPercent: battery.chargingLossPercent,
+    chargingLossPercent: loss.percent,
     startPercent: start,
     endPercent: end,
   });
@@ -300,10 +303,16 @@ function BatteryEnergyPreview({
         })}
       </AppText>
       <AppText variant="caption" color="textMuted">
-        {t('recharges.batteryEstimate.grid', {
-          grid: formatNumber(energy.gridKwh, 1),
-          loss: battery.chargingLossPercent,
-        })}
+        {loss.measured
+          ? t('recharges.batteryEstimate.gridMeasured', {
+              grid: formatNumber(energy.gridKwh, 1),
+              loss: loss.percent,
+              location: t(`recharges.locationsIn.${location}`),
+            })
+          : t('recharges.batteryEstimate.grid', {
+              grid: formatNumber(energy.gridKwh, 1),
+              loss: loss.percent,
+            })}
       </AppText>
     </Card>
   );

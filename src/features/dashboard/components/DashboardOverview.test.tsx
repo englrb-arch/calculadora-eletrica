@@ -163,6 +163,29 @@ describe('DashboardOverview', () => {
     expect(await screen.findByText(/Marque o uso \(Cidade, Estrada ou Misto\)/)).toBeOnTheScreen();
   });
 
+  it('measures the charging loss from recharges with charger kWh and battery %', async () => {
+    await renderDashboard({
+      recharges: [
+        // 39,4 kWh × 50% = 19,7 kWh into the battery out of 24 kWh: 17,9% lost.
+        { ...recharges[0]!, startPercent: 30, endPercent: 80 },
+        recharges[1]!,
+      ],
+    });
+
+    // Lost: 17,9% of the R$ 21,60 paid at home.
+    expect(
+      await screen.findByLabelText(/^Casa: 17,9% de perda, 1 recargas medidas, R\$\s3,87 perdidos/),
+    ).toBeOnTheScreen();
+  });
+
+  it('explains how to measure the charging loss', async () => {
+    await renderDashboard();
+
+    expect(
+      await screen.findByText(/Para medir, registre recargas com os kWh do carregador/),
+    ).toBeOnTheScreen();
+  });
+
   it('breaks costs down by month', async () => {
     await renderDashboard();
 

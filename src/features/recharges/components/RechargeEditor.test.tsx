@@ -116,6 +116,30 @@ describe('RechargeEditor', () => {
     expect(screen.getByText('≈ 6,9 kWh da tomada (perda estimada de 20%)')).toBeOnTheScreen();
   });
 
+  it('uses the loss measured at home once two recharges measured it', async () => {
+    // Each: 40 kWh × 50% = 20 kWh into the battery out of 25 kWh from the charger: 20% lost.
+    const measured = (id: string, odometerKm: number): Recharge => ({
+      ...existing,
+      id,
+      energyKwh: 25,
+      odometerKm,
+      startPercent: 20,
+      endPercent: 70,
+    });
+    await renderEditor({
+      vehicle: { ...testVehicle, batteryCapacityKwh: 40 },
+      recharges: [measured('a', 15100), measured('b', 15200)],
+    });
+    const user = userEvent.setup();
+
+    await user.press(screen.getByRole('radio', { name: 'Pela % da bateria' }));
+    await user.type(screen.getByLabelText('Bateria antes (%)'), '36');
+    await user.type(screen.getByLabelText('Bateria depois (%)'), '50');
+
+    // 40 kWh × 14% = 5,6 kWh; ÷ 0,8 = 7 kWh.
+    expect(screen.getByText('≈ 7,0 kWh da tomada (perda medida em casa: 20%)')).toBeOnTheScreen();
+  });
+
   it('starts a new recharge the same way the last one informed energy', async () => {
     await renderEditor({
       recharges: [

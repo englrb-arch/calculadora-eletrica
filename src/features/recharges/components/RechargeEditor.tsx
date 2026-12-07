@@ -14,6 +14,7 @@ import {
   spacing,
 } from '@/shared/ui';
 
+import { measureChargingLoss } from '../domain/chargingLoss';
 import { validateOdometerReading } from '../domain/odometer';
 import {
   energyModeOf,
@@ -89,6 +90,10 @@ export function RechargeEditor({ rechargeId, onDone }: RechargeEditorProps) {
         battery={{
           capacityKwh: currentVehicle.batteryCapacityKwh,
           chargingLossPercent: chargingLossOf(currentVehicle),
+          measuredLoss: measureChargingLoss(
+            recharges.data.filter((item) => item.id !== existing?.id),
+            currentVehicle.batteryCapacityKwh,
+          ).byLocation,
         }}
         submitting={save.isPending}
         onSubmit={handleSubmit}

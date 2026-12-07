@@ -50,6 +50,21 @@ export const ptBR = {
       mixed: 'Misto',
     },
     usageRow: '{{usage}}: {{consumption}} kWh/100km, {{costPerKm}} por km, {{km}} km',
+    lossTitle: 'Perdas na recarga',
+    lossEmpty:
+      'Para medir, registre recargas com os kWh do carregador e a bateria antes e depois (ganho de pelo menos {{min}}%).',
+    lossColumns: {
+      location: 'Local',
+      loss: 'Perda',
+      samples: 'Medições',
+      lostCost: 'Perdido',
+    },
+    lossOverall: 'Geral',
+    lossRow: '{{location}}: {{loss}} de perda, {{count}} recargas medidas, {{cost}} perdidos',
+    lossImplausible:
+      'Valor fora do esperado (0% a 40%). Confira a capacidade da bateria em Ajustes e os % informados.',
+    lossNote:
+      'Compara os kWh do carregador com a energia que entrou na bateria (capacidade × % ganho), nas recargas com ganho de pelo menos {{min}}%. "Perdido" é quanto do que você pagou não chegou à bateria. Com 2 medições num local, a recarga pela % passa a usar a perda medida ali.',
     usageNote: 'Considera só as recargas em que o uso foi marcado. Custo por km só de energia.',
     distance: 'Km rodados',
     totalCost: 'Gasto total',
@@ -179,6 +194,12 @@ export const ptBR = {
       work: 'Trabalho',
       free: 'Grátis',
     },
+    locationsIn: {
+      home: 'em casa',
+      public: 'no posto',
+      work: 'no trabalho',
+      free: 'nas recargas grátis',
+    },
     costModes: {
       total: 'Valor total',
       perKwh: 'Preço por kWh',
@@ -190,6 +211,7 @@ export const ptBR = {
     batteryEstimate: {
       formula: '{{capacity}} kWh × ({{end}}% − {{start}}%) = {{battery}} kWh na bateria',
       grid: '≈ {{grid}} kWh da tomada (perda estimada de {{loss}}%)',
+      gridMeasured: '≈ {{grid}} kWh da tomada (perda medida {{location}}: {{loss}}%)',
       missing: 'Informe a bateria antes e depois para calcular a energia.',
     },
     odometer: {

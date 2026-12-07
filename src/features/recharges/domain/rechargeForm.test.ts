@@ -126,6 +126,26 @@ describe('rechargeFormSchema, by battery percentage', () => {
     });
   });
 
+  it('uses the loss measured at the location once it is reliable', () => {
+    const measuredAtHome = {
+      lossPercent: 20,
+      samples: 2,
+      chargerKwh: 0,
+      batteryKwh: 0,
+      lostKwh: 0,
+      lostCostCents: 0,
+    };
+    const schema = createRechargeFormSchema({
+      capacityKwh: 39.4,
+      chargingLossPercent: 10,
+      measuredLoss: { home: measuredAtHome },
+    });
+
+    // 5,52 kWh ÷ 0,8 = 6,9 kWh at home; elsewhere the assumed 10% still applies.
+    expect(schema.parse(byPercent).energyKwh).toBe(6.9);
+    expect(schema.parse({ ...byPercent, location: 'public' }).energyKwh).toBe(6.13);
+  });
+
   it('ignores any kWh typed while informing energy by percentage', () => {
     expect(rechargeFormSchema.parse({ ...byPercent, energyKwh: '99' }).energyKwh).toBe(6.13);
   });

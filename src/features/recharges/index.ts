@@ -1,5 +1,12 @@
 // Public API of the recharges feature. Other features and the app import only from here.
 export {
+  measureChargingLoss,
+  minPercentGainForLoss,
+  plausibleLossRange,
+  type ChargingLossReport,
+  type LossMeasurement,
+} from './domain/chargingLoss';
+export {
   validateOdometerReading,
   type OdometerIssue,
   type OdometerReading,

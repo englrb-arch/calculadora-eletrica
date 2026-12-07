@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { useExpenses } from '@/features/expenses';
-import { useRecharges } from '@/features/recharges';
+import { measureChargingLoss, useRecharges } from '@/features/recharges';
 import { useVehicle, VehicleRequiredState } from '@/features/vehicle';
 import { formatCurrency, formatNumber } from '@/shared/lib/format';
 import {
@@ -22,6 +22,7 @@ import {
   computeUsageBreakdown,
 } from '../domain/metrics';
 import { useCombustionReference } from '../hooks/useCombustionReference';
+import { ChargingLossCard } from './ChargingLossCard';
 import { CombustionComparisonCard } from './CombustionComparisonCard';
 import { MonthlyCostChart } from './MonthlyCostChart';
 import { UsageComparisonCard } from './UsageComparisonCard';
@@ -78,6 +79,7 @@ export function DashboardOverview({
   const months = computeMonthlyBreakdown(input);
   const usageRows = computeUsageBreakdown(input);
   const carConsumption = computeCarReportedConsumption(recharges.data);
+  const chargingLoss = measureChargingLoss(recharges.data, vehicle.data.batteryCapacityKwh);
 
   const perKm = (cents: number | null) =>
     cents === null
@@ -142,6 +144,7 @@ export function DashboardOverview({
         onConfigure={onOpenSettings}
       />
       <UsageComparisonCard rows={usageRows} />
+      <ChargingLossCard report={chargingLoss} />
       <MonthlyCostChart months={months} />
 
       <AppText variant="caption" color="textMuted">

@@ -16,7 +16,14 @@ import {
 } from '@/shared/lib/forms/numberInput';
 
 import { energyFromBatteryPercent } from './batteryEnergy';
-import { chargeLocations, costCentsFromUnitPrice, rechargeSchema, type Recharge } from './recharge';
+import { lossFor, type ChargingLossReport } from './chargingLoss';
+import {
+  chargeLocations,
+  costCentsFromUnitPrice,
+  rechargeSchema,
+  type ChargeLocation,
+  type Recharge,
+} from './recharge';
 import { rechargeUsages } from './usage';
 
 /** How the user informs the cost: the amount paid, or the price per kWh. */
@@ -27,8 +34,21 @@ export type CostMode = (typeof costModes)[number];
 export const energyModes = ['charger', 'battery'] as const;
 export type EnergyMode = (typeof energyModes)[number];
 
-/** What the battery-% estimate needs from the vehicle. */
-export type BatteryInfo = { capacityKwh: number; chargingLossPercent: number };
+/** What the battery-% estimate needs: the vehicle's battery and the charging losses. */
+export type BatteryInfo = {
+  capacityKwh: number;
+  /** The user's assumed loss, used until one is measured at the location. */
+  chargingLossPercent: number;
+  measuredLoss?: ChargingLossReport['byLocation'];
+};
+
+/** The loss applied to a battery-% recharge at a location. */
+export function batteryLossFor(battery: BatteryInfo, location: ChargeLocation) {
+  return lossFor(location, {
+    measured: battery.measuredLoss ?? {},
+    assumedPercent: battery.chargingLossPercent,
+  });
+}
 
 const chargerEnergyField = decimalField({ max: 300 });
 
@@ -77,7 +97,7 @@ export function createRechargeFormSchema(battery: BatteryInfo) {
         if (startPercent !== undefined && endPercent !== undefined && endPercent > startPercent) {
           energy = energyFromBatteryPercent({
             capacityKwh: battery.capacityKwh,
-            chargingLossPercent: battery.chargingLossPercent,
+            chargingLossPercent: batteryLossFor(battery, values.location).percent,
             startPercent,
             endPercent,
           }).gridKwh;
