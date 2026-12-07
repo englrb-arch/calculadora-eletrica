@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 
+import { BackupInfoRepositoryProvider, createBackupInfoRepository } from '@/features/backup';
 import {
   CombustionReferenceRepositoryProvider,
   createCombustionReferenceRepository,
@@ -32,6 +33,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     expenses: createExpenseRepository(asyncKeyValueStorage),
     combustionReference: createCombustionReferenceRepository(asyncKeyValueStorage),
     accessCode: createAccessCodeRepository(asyncKeyValueStorage),
+    backupInfo: createBackupInfoRepository(asyncKeyValueStorage),
   }));
   const [panelReader] = useState(() =>
     env.EXPO_PUBLIC_PHOTO_READER_URL
@@ -46,7 +48,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
           <ExpenseRepositoryProvider value={repositories.expenses}>
             <CombustionReferenceRepositoryProvider value={repositories.combustionReference}>
               <AccessCodeRepositoryProvider value={repositories.accessCode}>
-                <PanelReaderProvider value={panelReader}>{children}</PanelReaderProvider>
+                <PanelReaderProvider value={panelReader}>
+                  <BackupInfoRepositoryProvider value={repositories.backupInfo}>
+                    {children}
+                  </BackupInfoRepositoryProvider>
+                </PanelReaderProvider>
               </AccessCodeRepositoryProvider>
             </CombustionReferenceRepositoryProvider>
           </ExpenseRepositoryProvider>

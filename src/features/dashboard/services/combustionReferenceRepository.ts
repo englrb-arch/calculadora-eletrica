@@ -7,6 +7,7 @@ import { combustionReferenceSchema, type CombustionReference } from '../domain/c
 export interface CombustionReferenceRepository {
   get(): Promise<CombustionReference | null>;
   save(reference: CombustionReference): Promise<void>;
+  remove(): Promise<void>;
 }
 
 export function createCombustionReferenceRepository(
@@ -16,6 +17,7 @@ export function createCombustionReferenceRepository(
   return {
     get: () => document.read(),
     save: (reference) => document.write(reference),
+    remove: () => document.remove(),
   };
 }
 

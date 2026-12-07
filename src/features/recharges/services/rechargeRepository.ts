@@ -8,6 +8,7 @@ export interface RechargeRepository {
   /** Inserts the recharge, or replaces the one with the same id. */
   save(recharge: Recharge): Promise<void>;
   remove(id: string): Promise<void>;
+  replaceAll(recharges: readonly Recharge[]): Promise<void>;
 }
 
 export function createRechargeRepository(storage: KeyValueStorage): RechargeRepository {

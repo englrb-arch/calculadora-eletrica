@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { BackupSettings } from '@/features/backup';
 import { CombustionReferenceSettings } from '@/features/dashboard';
 import { ExportExpensesButton } from '@/features/expenses';
 import { PanelPhotoSettings } from '@/features/panelPhoto';
@@ -13,6 +14,7 @@ export default function SettingsScreen() {
   return (
     <ScrollScreen>
       <VehicleSettings maxInitialOdometerKm={lowestRechargeOdometerKm} />
+      <BackupSettings />
       <CombustionReferenceSettings />
       <PanelPhotoSettings />
       <Card>

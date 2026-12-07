@@ -10,6 +10,7 @@ export { VehicleSettings } from './components/VehicleSettings';
 export { useSaveVehicle, useVehicle, vehicleKeys } from './hooks/useVehicle';
 export {
   createVehicleRepository,
+  useVehicleRepository,
   VehicleRepositoryProvider,
   type VehicleRepository,
 } from './services/vehicleRepository';

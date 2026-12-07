@@ -149,6 +149,33 @@ export const ptBR = {
     saved: 'Código salvo.',
     saveFailed: 'Não foi possível salvar. Tente novamente.',
   },
+  backup: {
+    title: 'Backup e restauração',
+    intro:
+      'Seus dados ficam só neste aparelho. Faça um backup de vez em quando e guarde o arquivo (Drive, e-mail...) para não perdê-los ao limpar o navegador ou trocar de celular.',
+    lastBackup: 'Último backup: {{date}}',
+    neverBackedUp: 'Você ainda não fez nenhum backup.',
+    export: 'Fazer backup',
+    exported: 'Backup salvo.',
+    exportFailed: 'Não foi possível fazer o backup. Tente novamente.',
+    restore: 'Restaurar backup',
+    previewTitle: 'Backup de {{date}}',
+    previewContents: '{{vehicle}} · {{recharges}} recargas · {{expenses}} gastos',
+    noVehicle: 'Sem veículo',
+    previewWarning:
+      'Restaurar substitui todos os dados atuais deste aparelho ({{recharges}} recargas e {{expenses}} gastos) pelos do arquivo.',
+    confirmRestore: 'Substituir meus dados',
+    restored: 'Dados restaurados.',
+    restoreFailed: 'Não foi possível restaurar. Seus dados atuais não foram alterados.',
+    accessCodeNote: 'O código de acesso da leitura por foto não vai no backup.',
+    errors: {
+      invalid_file: 'Esse arquivo não é um backup válido.',
+      not_a_backup: 'Esse arquivo não é um backup da Calculadora Elétrica.',
+      newer_version:
+        'Esse backup foi feito por uma versão mais nova do app. Atualize o app e tente de novo.',
+      invalid_data: 'O backup tem dados inválidos e não foi restaurado.',
+    },
+  },
   combustionSettings: {
     title: 'Comparação com combustão',
     intro: 'Usada no Painel para mostrar quanto você economiza.',

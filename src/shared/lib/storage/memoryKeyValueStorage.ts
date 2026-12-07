@@ -8,5 +8,8 @@ export function createMemoryKeyValueStorage(initial: Record<string, string> = {}
     setItem: async (key, value) => {
       data.set(key, value);
     },
+    removeItem: async (key) => {
+      data.delete(key);
+    },
   };
 }

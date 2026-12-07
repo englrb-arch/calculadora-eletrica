@@ -16,6 +16,7 @@ export class StoredDataError extends Error {
 export type JsonDocument<T> = {
   read(): Promise<T | null>;
   write(value: T): Promise<void>;
+  remove(): Promise<void>;
 };
 
 /** A single JSON value stored under one key, validated on every read and write. */
@@ -43,6 +44,7 @@ export function createJsonDocument<T>(
     async write(value) {
       await storage.setItem(key, JSON.stringify(schema.parse(value)));
     },
+    remove: () => storage.removeItem(key),
   };
 }
 
@@ -51,6 +53,8 @@ export type JsonCollection<T extends { id: string }> = {
   /** Inserts the item, or replaces the one with the same id. */
   save(item: T): Promise<void>;
   remove(id: string): Promise<void>;
+  /** Replaces every item at once, e.g. when restoring a backup. */
+  replaceAll(items: readonly T[]): Promise<void>;
 };
 
 /** A list of records stored as one JSON array under one key. */
@@ -87,5 +91,6 @@ export function createJsonCollection<T extends { id: string }>(
         const items = await list();
         await document.write(items.filter((existing) => existing.id !== id));
       }),
+    replaceAll: (items) => exclusive(() => document.write([...items])),
   };
 }

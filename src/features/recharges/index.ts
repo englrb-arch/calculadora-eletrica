@@ -31,5 +31,6 @@ export {
 export {
   createRechargeRepository,
   RechargeRepositoryProvider,
+  useRechargeRepository,
   type RechargeRepository,
 } from './services/rechargeRepository';

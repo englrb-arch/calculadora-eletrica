@@ -7,6 +7,7 @@ import { vehicleSchema, type Vehicle } from '../domain/vehicle';
 export interface VehicleRepository {
   get(): Promise<Vehicle | null>;
   save(vehicle: Vehicle): Promise<void>;
+  remove(): Promise<void>;
 }
 
 export function createVehicleRepository(storage: KeyValueStorage): VehicleRepository {
@@ -14,6 +15,7 @@ export function createVehicleRepository(storage: KeyValueStorage): VehicleReposi
   return {
     get: () => document.read(),
     save: (vehicle) => document.write(vehicle),
+    remove: () => document.remove(),
   };
 }
 

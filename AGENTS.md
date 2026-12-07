@@ -57,3 +57,5 @@ Docs: https://docs.expo.dev/eas/index.md
 - Platform-specific code uses Metro extensions (`file.ts` for native, `file.web.ts` for web), e.g. `shared/lib/fileExport/saveTextFile`.
 - E2E tests (`e2e/`, Playwright) run against `npm run build:web` output. On the web, inactive tab screens stay mounted but `inert`; use the `onActiveScreen` helpers in `e2e/fixtures.ts`.
 - The web build reads `EXPO_BASE_URL` (see `app.config.ts`) to serve from a sub-path such as GitHub Pages.
+- Each feature has `index.ts` (public API, may include React) and `model.ts` (pure data shapes and rules, no React). Another feature's `domain/` code imports only from `model.ts`.
+- Backup files (`features/backup`) hold every record; restoring replaces all data after the user confirms. Add new persisted data to `BackupData` so it is backed up too.

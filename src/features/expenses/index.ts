@@ -12,5 +12,6 @@ export { expenseKeys, useDeleteExpense, useExpenses, useSaveExpense } from './ho
 export {
   createExpenseRepository,
   ExpenseRepositoryProvider,
+  useExpenseRepository,
   type ExpenseRepository,
 } from './services/expenseRepository';

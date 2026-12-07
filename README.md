@@ -24,8 +24,9 @@ valer na próxima vez que o app for aberto.
 
 ## Funcionalidades
 
-- **Ajustes:** veículo (bateria e odômetro inicial), comparação com carro a combustão (R$/L e km/L)
-  e exportação de recargas e gastos em CSV (Excel / Google Planilhas).
+- **Ajustes:** veículo (bateria e odômetro inicial), backup e restauração dos dados (arquivo
+  `.json`), comparação com carro a combustão (R$/L e km/L) e exportação de recargas e gastos em CSV
+  (Excel / Google Planilhas).
 - **Recargas:** data, local (casa, posto, trabalho, grátis), kWh, valor total ou preço por kWh,
   odômetro e % da bateria antes/depois.
 - **Gastos:** manutenção, seguro, IPVA e taxas, pneus e outros.

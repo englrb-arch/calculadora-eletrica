@@ -12,3 +12,12 @@ export function exportCsv(baseName: string, date: string, rows: readonly (readon
     mimeType: 'text/csv',
   });
 }
+
+/** Saves pretty-printed JSON as `<baseName>-<date>.json`. */
+export function exportJson(baseName: string, date: string, content: string) {
+  return saveTextFile({
+    fileName: `${baseName}-${date}.json`,
+    content,
+    mimeType: 'application/json',
+  });
+}

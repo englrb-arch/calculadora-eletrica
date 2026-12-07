@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { exportCsv } from '@/shared/lib/fileExport/exportCsv';
+import { exportCsv } from '@/shared/lib/fileExport/exportFile';
 import { todayIsoDate } from '@/shared/lib/forms/dateInput';
 import { AppText, Button } from '@/shared/ui';
 

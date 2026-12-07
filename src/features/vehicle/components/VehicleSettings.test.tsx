@@ -96,6 +96,7 @@ describe('VehicleSettings', () => {
     const repository: VehicleRepository = {
       get: () => Promise.reject(new Error('corrupted')),
       save: jest.fn(),
+      remove: jest.fn(),
     };
     await renderSettings(repository);
 

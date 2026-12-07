@@ -8,6 +8,7 @@ export interface ExpenseRepository {
   /** Inserts the expense, or replaces the one with the same id. */
   save(expense: Expense): Promise<void>;
   remove(id: string): Promise<void>;
+  replaceAll(expenses: readonly Expense[]): Promise<void>;
 }
 
 export function createExpenseRepository(storage: KeyValueStorage): ExpenseRepository {

@@ -9,5 +9,6 @@ export {
 export {
   CombustionReferenceRepositoryProvider,
   createCombustionReferenceRepository,
+  useCombustionReferenceRepository,
   type CombustionReferenceRepository,
 } from './services/combustionReferenceRepository';

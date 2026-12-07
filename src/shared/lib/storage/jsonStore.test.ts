@@ -19,6 +19,13 @@ describe('createJsonDocument', () => {
     expect(await document.read()).toEqual({ name: 'EX2' });
   });
 
+  it('can be removed', async () => {
+    const document = createJsonDocument(createMemoryKeyValueStorage(), 'doc', schema);
+    await document.write({ name: 'EX2' });
+    await document.remove();
+    expect(await document.read()).toBeNull();
+  });
+
   it('fails with StoredDataError when the stored text is not JSON', async () => {
     const storage = createMemoryKeyValueStorage({ doc: '{broken' });
     const document = createJsonDocument(storage, 'doc', schema);
@@ -58,6 +65,20 @@ describe('createJsonCollection', () => {
     await collection.remove('a');
 
     expect(await collection.list()).toEqual([{ id: 'b', value: 2 }]);
+  });
+
+  it('replaces every item at once', async () => {
+    const collection = setup();
+    await collection.save({ id: 'a', value: 1 });
+    await collection.replaceAll([
+      { id: 'b', value: 2 },
+      { id: 'c', value: 3 },
+    ]);
+
+    expect(await collection.list()).toEqual([
+      { id: 'b', value: 2 },
+      { id: 'c', value: 3 },
+    ]);
   });
 
   it('keeps every item when saves run at the same time', async () => {
