@@ -73,7 +73,12 @@ export function DashboardOverview({
     expenses.data === undefined ||
     reference.data === undefined
   ) {
-    return <ErrorState onRetry={() => queries.forEach((query) => void query.refetch())} />;
+    return (
+      <ErrorState
+        error={vehicle.error ?? recharges.error ?? expenses.error ?? reference.error}
+        onRetry={() => queries.forEach((query) => void query.refetch())}
+      />
+    );
   }
   if (vehicle.data === null) return <VehicleRequiredState onSetupVehicle={onSetupVehicle} />;
   if (recharges.data.length === 0) {

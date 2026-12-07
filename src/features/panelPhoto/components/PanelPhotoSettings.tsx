@@ -22,7 +22,8 @@ export function PanelPhotoSettings() {
 
   if (!reader.enabled) return null;
   if (accessCode.isPending) return <LoadingState />;
-  if (accessCode.isError) return <ErrorState onRetry={() => void accessCode.refetch()} />;
+  if (accessCode.isError)
+    return <ErrorState error={accessCode.error} onRetry={() => void accessCode.refetch()} />;
 
   return (
     <Card>

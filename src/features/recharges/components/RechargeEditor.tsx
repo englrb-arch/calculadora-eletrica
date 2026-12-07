@@ -45,6 +45,7 @@ export function RechargeEditor({ rechargeId, onDone }: RechargeEditorProps) {
   if (vehicle.isError || recharges.isError) {
     return (
       <ErrorState
+        error={vehicle.error ?? recharges.error}
         onRetry={() => {
           void vehicle.refetch();
           void recharges.refetch();

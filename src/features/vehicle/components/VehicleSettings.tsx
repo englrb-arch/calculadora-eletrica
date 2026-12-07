@@ -19,7 +19,8 @@ export function VehicleSettings({ maxInitialOdometerKm }: VehicleSettingsProps) 
   const save = useSaveVehicle();
 
   if (vehicle.isPending) return <LoadingState />;
-  if (vehicle.isError) return <ErrorState onRetry={() => void vehicle.refetch()} />;
+  if (vehicle.isError)
+    return <ErrorState error={vehicle.error} onRetry={() => void vehicle.refetch()} />;
 
   const current = vehicle.data;
 

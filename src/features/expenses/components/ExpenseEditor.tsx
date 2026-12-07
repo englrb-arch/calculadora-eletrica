@@ -36,6 +36,7 @@ export function ExpenseEditor({ expenseId, onDone }: ExpenseEditorProps) {
   if (vehicle.isError || expenses.isError) {
     return (
       <ErrorState
+        error={vehicle.error ?? expenses.error}
         onRetry={() => {
           void vehicle.refetch();
           void expenses.refetch();

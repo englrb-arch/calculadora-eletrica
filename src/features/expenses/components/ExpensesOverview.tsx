@@ -24,6 +24,7 @@ export function ExpensesOverview({ onAdd, onSelect, onSetupVehicle }: ExpensesOv
   if (vehicle.isError || expenses.isError) {
     return (
       <ErrorState
+        error={vehicle.error ?? expenses.error}
         onRetry={() => {
           void vehicle.refetch();
           void expenses.refetch();

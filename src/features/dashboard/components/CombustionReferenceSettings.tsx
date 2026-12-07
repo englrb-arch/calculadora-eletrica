@@ -23,7 +23,8 @@ export function CombustionReferenceSettings() {
   const save = useSaveCombustionReference();
 
   if (reference.isPending) return <LoadingState />;
-  if (reference.isError) return <ErrorState onRetry={() => void reference.refetch()} />;
+  if (reference.isError)
+    return <ErrorState error={reference.error} onRetry={() => void reference.refetch()} />;
 
   return (
     <Card>

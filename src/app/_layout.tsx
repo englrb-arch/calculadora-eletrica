@@ -7,6 +7,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppProviders } from '@/bootstrap/AppProviders';
@@ -18,7 +19,11 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => consoleLogger.error('Unhandled render error', error), [error]);
   return (
     <Screen>
-      <ErrorState onRetry={() => void retry()} />
+      <ErrorState
+        error={error}
+        // On the web a full reload also picks up the latest published version.
+        onRetry={() => (Platform.OS === 'web' ? window.location.reload() : void retry())}
+      />
     </Screen>
   );
 }

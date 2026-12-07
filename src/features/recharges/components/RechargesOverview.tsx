@@ -24,6 +24,7 @@ export function RechargesOverview({ onAdd, onSelect, onSetupVehicle }: Recharges
   if (vehicle.isError || recharges.isError) {
     return (
       <ErrorState
+        error={vehicle.error ?? recharges.error}
         onRetry={() => {
           void vehicle.refetch();
           void recharges.refetch();

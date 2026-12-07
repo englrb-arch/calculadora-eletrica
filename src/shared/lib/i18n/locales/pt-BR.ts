@@ -4,6 +4,12 @@ export const ptBR = {
     errorTitle: 'Algo deu errado',
     errorMessage: 'Não foi possível carregar as informações.',
     retry: 'Tentar novamente',
+    errorDetails: 'Detalhes: {{message}}',
+    downloadData: 'Baixar meus dados',
+    downloadDataHint:
+      'Salva num arquivo tudo o que está guardado neste aparelho, para nada se perder enquanto o problema é corrigido.',
+    downloadDataDone: 'Arquivo salvo. Guarde-o e mande para o suporte, se pedirem.',
+    downloadDataFailed: 'Não foi possível salvar o arquivo.',
     save: 'Salvar',
     cancel: 'Cancelar',
   },

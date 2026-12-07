@@ -36,6 +36,8 @@ describe('createJsonDocument', () => {
     const storage = createMemoryKeyValueStorage({ doc: JSON.stringify({ name: 42 }) });
     const document = createJsonDocument(storage, 'doc', schema);
     await expect(document.read()).rejects.toBeInstanceOf(StoredDataError);
+    // The message names the field, so a report says what to fix.
+    await expect(document.read()).rejects.toThrow(/"doc" is invalid \(name: /);
   });
 });
 

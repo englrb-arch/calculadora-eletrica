@@ -6,9 +6,9 @@ import type { KeyValueStorage } from './keyValueStorage';
 export class StoredDataError extends Error {
   constructor(
     readonly key: string,
-    options: { cause: unknown },
+    { cause, detail }: { cause: unknown; detail?: string },
   ) {
-    super(`Stored data under "${key}" is invalid`, options);
+    super(`Stored data under "${key}" is invalid${detail ? ` (${detail})` : ''}`, { cause });
     this.name = 'StoredDataError';
   }
 }
@@ -38,7 +38,13 @@ export function createJsonDocument<T>(
       }
 
       const result = schema.safeParse(data);
-      if (!result.success) throw new StoredDataError(key, { cause: result.error });
+      if (!result.success) {
+        const issue = result.error.issues[0];
+        throw new StoredDataError(key, {
+          cause: result.error,
+          detail: issue && `${issue.path.join('.') || '(raiz)'}: ${issue.message}`,
+        });
+      }
       return result.data;
     },
     async write(value) {
