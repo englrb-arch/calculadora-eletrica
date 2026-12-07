@@ -1,0 +1,38 @@
+name: Site health check
+
+# Fetches the published site like a browser would: the page, every script it loads, the service
+# worker, the manifest, a deep link, and the photo reader. Run it when the app seems down.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://englrb-arch.github.io/calculadora-eletrica
+      WORKER_URL: https://calculadora-eletrica-foto.eng-lrb.workers.dev
+    steps:
+      - name: Check the site and the photo reader
+        run: |
+          fail=0
+          check() { # url expected-status
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$1")
+            if [ "$code" = "$2" ]; then echo "OK   $code $1"; else echo "FAIL $code $1 (expected $2)"; fail=1; fi
+          }
+          curl -s "$SITE/" -o index.html
+          check "$SITE/" 200
+          for src in $(grep -o 'src="[^"]*"' index.html | sed 's/src="//; s/"$//'); do
+            check "https://englrb-arch.github.io$src" 200
+          done
+          check "$SITE/sw.js" 200
+          check "$SITE/manifest.webmanifest" 200
+          check "$SITE/icons/icon-192.png" 200
+          # Deep links are served by the 404 page, which is the app itself.
+          curl -s "$SITE/recharges" | grep -q 'id="root"' && echo "OK   deep link serves the app" || { echo "FAIL deep link"; fail=1; }
+          check "$WORKER_URL/read" 405
+          exit $fail
