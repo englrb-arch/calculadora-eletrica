@@ -105,3 +105,14 @@ export function lossFor(
     ? { percent: Math.round(measurement.lossPercent), measured: true }
     : { percent: assumedPercent, measured: false };
 }
+
+/** The loss to assume overall: the measured one when reliable, otherwise the user's assumption. */
+export function overallLossPercent(report: ChargingLossReport, assumedPercent: number): number {
+  const overall = report.overall;
+  const reliable =
+    overall !== null &&
+    overall.samples >= minSamplesToUseMeasuredLoss &&
+    overall.lossPercent >= plausibleLossRange.min &&
+    overall.lossPercent <= plausibleLossRange.max;
+  return reliable ? overall.lossPercent : assumedPercent;
+}

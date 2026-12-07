@@ -26,6 +26,11 @@ import {
 } from '../services/combustionReferenceRepository';
 import { DashboardOverview } from './DashboardOverview';
 
+jest.mock('@/shared/lib/forms/dateInput', () => ({
+  ...jest.requireActual('@/shared/lib/forms/dateInput'),
+  todayIsoDate: () => '2026-12-07',
+}));
+
 const vehicle: Vehicle = {
   id: 'v1',
   name: 'Geely EX2',
@@ -183,6 +188,54 @@ describe('DashboardOverview', () => {
 
     expect(
       await screen.findByText(/Para medir, registre recargas com os kWh do carregador/),
+    ).toBeOnTheScreen();
+  });
+
+  it('shows per-day, monthly and full-charge figures for everything recorded', async () => {
+    await renderDashboard();
+
+    // 500 km and R$ 104,00 over the 28 days since 10/11/2026.
+    expect(
+      await screen.findByLabelText('Km por dia, 17,9 km, Média de 28 dias corridos'),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(money('Custo por dia, R$ 3,71'))).toBeOnTheScreen();
+    expect(screen.getByLabelText(/Média mensal, R\$\s113,05/)).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(money('Total em recargas, R$ 54,00, 2 recargas')),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(money('Custo por 100 km, R$ 20,80'))).toBeOnTheScreen();
+    // 39,4 kWh ÷ 0,9 × R$ 0,90/kWh paid on average.
+    expect(
+      screen.getByLabelText(
+        /Carga cheia custa, R\$\s39,40, R\$\s0,90\/kWh pago em média, com 10% de perda/,
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it('recalculates for the period chosen', async () => {
+    await renderDashboard();
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('radio', { name: '7 dias' }));
+    expect(
+      screen.getByLabelText(money('Total em recargas, R$ 32,40, 1 recargas')),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText('Km rodados, 300 km')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('radio', { name: 'Hoje' }));
+    expect(screen.getByText(/Sem registros neste período/)).toBeOnTheScreen();
+  });
+
+  it('estimates the autonomy on a full battery', async () => {
+    await renderDashboard();
+
+    // 60 kWh paid − 10% lost = 54 kWh out of the battery over 500 km: 10,8 kWh/100 km.
+    expect(
+      await screen.findByLabelText('Autonomia média, 365 km, Pelas recargas, sem as perdas'),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Tendência \(90 dias\), —, Precisa de 200 km/)).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('dez/2026: 365 km de autonomia, 300 km rodados'),
     ).toBeOnTheScreen();
   });
 

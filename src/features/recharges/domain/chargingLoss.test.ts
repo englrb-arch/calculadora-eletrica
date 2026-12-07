@@ -1,4 +1,4 @@
-import { lossFor, measureChargingLoss } from './chargingLoss';
+import { lossFor, measureChargingLoss, overallLossPercent } from './chargingLoss';
 import type { Recharge } from './recharge';
 
 const capacityKwh = 40;
@@ -129,5 +129,26 @@ describe('lossFor', () => {
       percent: 10,
       measured: false,
     });
+  });
+});
+
+describe('overallLossPercent', () => {
+  const measurement = (lossPercent: number, samples: number) => ({
+    lossPercent,
+    samples,
+    chargerKwh: 0,
+    batteryKwh: 0,
+    lostKwh: 0,
+    lostCostCents: 0,
+  });
+
+  it('uses the overall measured loss once reliable', () => {
+    expect(overallLossPercent({ byLocation: {}, overall: measurement(12.5, 2) }, 10)).toBe(12.5);
+  });
+
+  it('keeps the assumption otherwise', () => {
+    expect(overallLossPercent({ byLocation: {}, overall: null }, 10)).toBe(10);
+    expect(overallLossPercent({ byLocation: {}, overall: measurement(12.5, 1) }, 10)).toBe(10);
+    expect(overallLossPercent({ byLocation: {}, overall: measurement(60, 5) }, 10)).toBe(10);
   });
 });

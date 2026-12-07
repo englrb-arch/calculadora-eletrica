@@ -1,5 +1,6 @@
 import {
   computeCarReportedConsumption,
+  computePeriodRates,
   computeMonthlyBreakdown,
   computeSummary,
   computeUsageBreakdown,
@@ -18,6 +19,8 @@ describe('computeSummary', () => {
       consumptionKwhPer100Km: null,
       energyCostPerKmCents: null,
       totalCostPerKmCents: null,
+      rechargeCount: 0,
+      averagePricePerKwhCents: null,
     });
   });
 
@@ -41,6 +44,8 @@ describe('computeSummary', () => {
       consumptionKwhPer100Km: 12,
       energyCostPerKmCents: 10.8,
       totalCostPerKmCents: 20.8,
+      rechargeCount: 2,
+      averagePricePerKwhCents: 90,
     });
   });
 
@@ -195,6 +200,86 @@ describe('computeCarReportedConsumption', () => {
       computeCarReportedConsumption([
         { date: '2026-01-10', odometerKm: 1200, energyKwh: 24, costCents: 0 },
       ]),
+    ).toBeNull();
+  });
+});
+
+describe('computeSummary for a period', () => {
+  const recharges = [
+    { date: '2026-11-10', odometerKm: 1200, energyKwh: 24, costCents: 2160, location: 'home' },
+    { date: '2026-12-02', odometerKm: 1500, energyKwh: 36, costCents: 8604, location: 'public' },
+    { date: '2026-12-05', odometerKm: 1600, energyKwh: 12, costCents: 0, location: 'free' },
+  ];
+
+  it('counts only records in the period, keeping the km since the previous reading', () => {
+    const summary = computeSummary({
+      initialOdometerKm,
+      recharges,
+      expenses: [
+        { date: '2026-11-15', amountCents: 9999 },
+        { date: '2026-12-03', amountCents: 5000 },
+      ],
+      range: { from: '2026-12-01', to: '2026-12-07' },
+    });
+
+    expect(summary).toMatchObject({
+      distanceKm: 400,
+      energyKwh: 48,
+      energyCostCents: 8604,
+      otherExpensesCents: 5000,
+      rechargeCount: 2,
+    });
+  });
+
+  it('averages the price paid per kWh without free recharges', () => {
+    const summary = computeSummary({ initialOdometerKm, recharges, expenses: [] });
+    // (R$ 21,60 + R$ 86,04) ÷ (24 + 36) kWh = R$ 1,794/kWh.
+    expect(summary.averagePricePerKwhCents).toBeCloseTo(179.4);
+  });
+});
+
+describe('computePeriodRates', () => {
+  const summary = { distanceKm: 1320, totalCostCents: 11820 };
+
+  it('spreads distance and cost over the calendar days since the first record', () => {
+    expect(
+      computePeriodRates({
+        summary,
+        range: null,
+        firstRecordDate: '2026-11-08',
+        today: '2026-12-07',
+      }),
+    ).toEqual({
+      days: 30,
+      kmPerDay: 44,
+      costPerDayCents: 394,
+      monthlyAverageCents: 394 * (365.25 / 12),
+    });
+  });
+
+  it('starts a period at the first record when the data is newer than the period', () => {
+    const rates = computePeriodRates({
+      summary,
+      range: { from: '2026-01-01', to: '2026-12-07' },
+      firstRecordDate: '2026-11-08',
+      today: '2026-12-07',
+    });
+    expect(rates?.days).toBe(30);
+  });
+
+  it('has no monthly average for periods shorter than a month', () => {
+    const rates = computePeriodRates({
+      summary,
+      range: { from: '2026-12-01', to: '2026-12-07' },
+      firstRecordDate: '2026-11-08',
+      today: '2026-12-07',
+    });
+    expect(rates).toMatchObject({ days: 7, monthlyAverageCents: null });
+  });
+
+  it('is null without any record', () => {
+    expect(
+      computePeriodRates({ summary, range: null, firstRecordDate: null, today: '2026-12-07' }),
     ).toBeNull();
   });
 });

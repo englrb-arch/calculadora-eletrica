@@ -1,6 +1,7 @@
 // Public API of the recharges feature. Other features and the app import only from here.
 export {
   measureChargingLoss,
+  overallLossPercent,
   minPercentGainForLoss,
   plausibleLossRange,
   type ChargingLossReport,

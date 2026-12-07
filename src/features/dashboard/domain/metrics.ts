@@ -1,4 +1,6 @@
 // Only the fields the calculations need, so the dashboard doesn't depend on other features' models.
+import { daysInclusive, inRange, type DateRange } from './periods';
+
 export const usageKinds = ['city', 'highway', 'mixed'] as const;
 export type UsageKind = (typeof usageKinds)[number];
 
@@ -7,6 +9,8 @@ export type RechargeEntry = {
   odometerKm: number;
   energyKwh: number;
   costCents: number;
+  /** 'free' recharges don't count towards the average price paid. */
+  location?: string;
   /** How the car was used since the previous recharge. */
   usage?: UsageKind;
   /** The car's own trip screen since the previous recharge. */
@@ -23,6 +27,8 @@ export type MetricsInput = {
   initialOdometerKm: number;
   recharges: readonly RechargeEntry[];
   expenses: readonly ExpenseEntry[];
+  /** Only records dated within it count; omit for everything. */
+  range?: DateRange | null;
 };
 
 export type Totals = {
@@ -38,6 +44,9 @@ export type Summary = Totals & {
   consumptionKwhPer100Km: number | null;
   energyCostPerKmCents: number | null;
   totalCostPerKmCents: number | null;
+  rechargeCount: number;
+  /** Average price paid per kWh, leaving out free recharges; null if nothing was paid for. */
+  averagePricePerKwhCents: number | null;
 };
 
 export type MonthlyTotals = Totals & {
@@ -45,14 +54,17 @@ export type MonthlyTotals = Totals & {
   month: string;
 };
 
-type Segment = RechargeEntry & { distanceKm: number };
+export type Segment = RechargeEntry & { distanceKm: number };
 
 /**
  * Pairs each recharge with the distance driven since the previous reading. This follows the
  * "fill-to-fill" method: the energy put in at a recharge replaces what was used since the last one.
  * It is exact when the battery returns to the same level and averages out over many recharges.
  */
-function toSegments(initialOdometerKm: number, recharges: readonly RechargeEntry[]): Segment[] {
+export function toSegments(
+  initialOdometerKm: number,
+  recharges: readonly RechargeEntry[],
+): Segment[] {
   const sorted = [...recharges].sort(
     (a, b) => a.date.localeCompare(b.date) || a.odometerKm - b.odometerKm,
   );
@@ -92,16 +104,71 @@ function perKm(value: number, distanceKm: number): number | null {
   return distanceKm > 0 ? value / distanceKm : null;
 }
 
-export function computeSummary({ initialOdometerKm, recharges, expenses }: MetricsInput): Summary {
+export function computeSummary({
+  initialOdometerKm,
+  recharges,
+  expenses,
+  range,
+}: MetricsInput): Summary {
   const totals = emptyTotals();
-  toSegments(initialOdometerKm, recharges).forEach((segment) => addSegment(totals, segment));
-  expenses.forEach((expense) => addExpense(totals, expense));
+  // Segments are built from every recharge, so a period's first one still knows the km before it.
+  const segments = toSegments(initialOdometerKm, recharges).filter((segment) =>
+    inRange(segment.date, range),
+  );
+  segments.forEach((segment) => addSegment(totals, segment));
+  expenses
+    .filter((expense) => inRange(expense.date, range))
+    .forEach((expense) => addExpense(totals, expense));
+
+  const paid = segments.filter((segment) => segment.location !== 'free');
+  const paidKwh = paid.reduce((sum, segment) => sum + segment.energyKwh, 0);
+  const paidCents = paid.reduce((sum, segment) => sum + segment.costCents, 0);
 
   return {
     ...totals,
     consumptionKwhPer100Km: perKm(totals.energyKwh * 100, totals.distanceKm),
     energyCostPerKmCents: perKm(totals.energyCostCents, totals.distanceKm),
     totalCostPerKmCents: perKm(totals.totalCostCents, totals.distanceKm),
+    rechargeCount: segments.length,
+    averagePricePerKwhCents: paidKwh > 0 ? paidCents / paidKwh : null,
+  };
+}
+
+export type PeriodRates = {
+  days: number;
+  kmPerDay: number;
+  costPerDayCents: number;
+  /** Total cost per average month; null for periods shorter than a month. */
+  monthlyAverageCents: number | null;
+};
+
+const daysPerMonth = 365.25 / 12;
+
+/**
+ * Per-day and per-month figures over the calendar days of a period: from its start (or the first
+ * record, if later) to its end. Days without driving count too.
+ */
+export function computePeriodRates({
+  summary,
+  range,
+  firstRecordDate,
+  today,
+}: {
+  summary: Pick<Summary, 'distanceKm' | 'totalCostCents'>;
+  range: DateRange | null;
+  firstRecordDate: string | null;
+  today: string;
+}): PeriodRates | null {
+  if (firstRecordDate === null) return null;
+  const from = range && range.from > firstRecordDate ? range.from : firstRecordDate;
+  const to = range?.to ?? today;
+  if (from > to) return null;
+  const days = daysInclusive(from, to);
+  return {
+    days,
+    kmPerDay: summary.distanceKm / days,
+    costPerDayCents: summary.totalCostCents / days,
+    monthlyAverageCents: days >= 28 ? (summary.totalCostCents / days) * daysPerMonth : null,
   };
 }
 
@@ -146,8 +213,11 @@ export type UsageTotals = {
 export function computeUsageBreakdown({
   initialOdometerKm,
   recharges,
-}: Pick<MetricsInput, 'initialOdometerKm' | 'recharges'>): UsageTotals[] {
-  const segments = toSegments(initialOdometerKm, recharges);
+  range,
+}: Pick<MetricsInput, 'initialOdometerKm' | 'recharges' | 'range'>): UsageTotals[] {
+  const segments = toSegments(initialOdometerKm, recharges).filter((segment) =>
+    inRange(segment.date, range),
+  );
   return usageKinds.flatMap((usage) => {
     const totals = emptyTotals();
     segments
@@ -174,10 +244,12 @@ export function computeUsageBreakdown({
  */
 export function computeCarReportedConsumption(
   recharges: readonly RechargeEntry[],
+  range?: DateRange | null,
 ): { consumptionKwhPer100Km: number; distanceKm: number } | null {
   let distanceKm = 0;
   let energyKwh = 0;
-  for (const { panelDistanceKm, panelConsumptionKwhPer100Km } of recharges) {
+  for (const { date, panelDistanceKm, panelConsumptionKwhPer100Km } of recharges) {
+    if (!inRange(date, range)) continue;
     if (panelDistanceKm && panelConsumptionKwhPer100Km !== undefined) {
       distanceKm += panelDistanceKm;
       energyKwh += (panelDistanceKm * panelConsumptionKwhPer100Km) / 100;
