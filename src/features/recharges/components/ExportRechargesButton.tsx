@@ -27,8 +27,10 @@ export function ExportRechargesButton() {
             odometer: t('dataExport.rechargeHeaders.odometer'),
             startPercent: t('dataExport.rechargeHeaders.startPercent'),
             endPercent: t('dataExport.rechargeHeaders.endPercent'),
+            energySource: t('dataExport.rechargeHeaders.energySource'),
           },
           locationLabel: (location) => t(`recharges.locations.${location}`),
+          energySourceLabel: (source) => t(`dataExport.energySources.${source}`),
         }),
       ),
   });

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useVehicle, VehicleRequiredState } from '@/features/vehicle';
+import { chargingLossOf, useVehicle, VehicleRequiredState } from '@/features/vehicle';
 import { formatNumber } from '@/shared/lib/format';
 import { todayIsoDate } from '@/shared/lib/forms/dateInput';
 import { createId } from '@/shared/lib/id';
@@ -15,7 +15,13 @@ import {
 } from '@/shared/ui';
 
 import { validateOdometerReading } from '../domain/odometer';
-import { toRecharge, toRechargeFormInput, type RechargeFormValues } from '../domain/rechargeForm';
+import {
+  energyModeOf,
+  sortNewestFirst,
+  toRecharge,
+  toRechargeFormInput,
+  type RechargeFormValues,
+} from '../domain/rechargeForm';
 import { useDeleteRecharge, useRecharges, useSaveRecharge } from '../hooks/useRecharges';
 import { RechargeForm } from './RechargeForm';
 
@@ -53,6 +59,8 @@ export function RechargeEditor({ rechargeId, onDone }: RechargeEditorProps) {
     return <EmptyState title={t('common.errorTitle')} message={t('recharges.notFound')} />;
   }
 
+  const [lastRecharge] = sortNewestFirst(recharges.data);
+
   const checkOdometer = (values: RechargeFormValues) => {
     const issue = validateOdometerReading(
       { id: existing?.id, date: values.date, odometerKm: values.odometerKm },
@@ -73,7 +81,15 @@ export function RechargeEditor({ rechargeId, onDone }: RechargeEditorProps) {
   return (
     <View style={styles.container}>
       <RechargeForm
-        defaultValues={toRechargeFormInput(existing ?? null, todayIsoDate())}
+        defaultValues={toRechargeFormInput(
+          existing ?? null,
+          todayIsoDate(),
+          lastRecharge ? energyModeOf(lastRecharge) : undefined,
+        )}
+        battery={{
+          capacityKwh: currentVehicle.batteryCapacityKwh,
+          chargingLossPercent: chargingLossOf(currentVehicle),
+        }}
         submitting={save.isPending}
         onSubmit={handleSubmit}
         checkOdometer={checkOdometer}

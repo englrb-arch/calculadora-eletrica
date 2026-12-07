@@ -2,7 +2,7 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 
 import type { Recharge } from '../domain/recharge';
 import { RechargeEditor } from './RechargeEditor';
-import { setupRecharges } from './testUtils';
+import { setupRecharges, testVehicle } from './testUtils';
 
 jest.mock('@/shared/lib/id', () => ({ createId: () => 'new-id' }));
 
@@ -76,6 +76,54 @@ describe('RechargeEditor', () => {
 
     const [saved] = await rechargeRepository.list();
     expect(saved).toMatchObject({ location: 'free', costCents: 0 });
+  });
+
+  it('records a recharge informed by battery percentage, showing the estimate', async () => {
+    const { rechargeRepository, user } = await renderEditor();
+
+    await user.press(screen.getByRole('radio', { name: 'Pela % da bateria' }));
+    expect(screen.queryByLabelText('Energia (kWh)')).not.toBeOnTheScreen();
+    // Priced per kWh by default: the total is rarely known without a charger reading.
+    expect(screen.getByRole('radio', { name: 'Preço por kWh' })).toBeChecked();
+    await user.type(screen.getByLabelText('Bateria antes (%)'), '36');
+    await user.type(screen.getByLabelText('Bateria depois (%)'), '50');
+
+    expect(screen.getByText('39,4 kWh × (50% − 36%) = 5,5 kWh na bateria')).toBeOnTheScreen();
+    expect(screen.getByText('≈ 6,1 kWh da tomada (perda estimada de 10%)')).toBeOnTheScreen();
+
+    await user.type(screen.getByLabelText('Preço por kWh (R$)'), '0,90');
+    await user.type(screen.getByLabelText('Odômetro (km)'), '15300');
+    await user.press(screen.getByRole('button', { name: 'Salvar' }));
+
+    const [saved] = await rechargeRepository.list();
+    expect(saved).toMatchObject({
+      energyKwh: 6.13,
+      energySource: 'batteryEstimate',
+      startPercent: 36,
+      endPercent: 50,
+      costCents: 552,
+    });
+  });
+
+  it('uses the charging loss set for the vehicle', async () => {
+    await renderEditor({ vehicle: { ...testVehicle, chargingLossPercent: 20 } });
+
+    await userEvent.setup().press(screen.getByRole('radio', { name: 'Pela % da bateria' }));
+    await userEvent.setup().type(screen.getByLabelText('Bateria antes (%)'), '36');
+    await userEvent.setup().type(screen.getByLabelText('Bateria depois (%)'), '50');
+
+    // 5,52 kWh ÷ 0,8 = 6,9 kWh.
+    expect(screen.getByText('≈ 6,9 kWh da tomada (perda estimada de 20%)')).toBeOnTheScreen();
+  });
+
+  it('starts a new recharge the same way the last one informed energy', async () => {
+    await renderEditor({
+      recharges: [
+        { ...existing, energySource: 'batteryEstimate', startPercent: 20, endPercent: 80 },
+      ],
+    });
+
+    expect(screen.getByRole('radio', { name: 'Pela % da bateria' })).toBeChecked();
   });
 
   it('refuses an odometer below an earlier recharge, explaining the limit', async () => {

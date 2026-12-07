@@ -1,15 +1,20 @@
 import type { Recharge } from './recharge';
 import {
-  rechargeFormSchema,
+  createRechargeFormSchema,
+  energyModeOf,
   sortNewestFirst,
   toRecharge,
   toRechargeFormInput,
   type RechargeFormInput,
 } from './rechargeForm';
 
+// Geely EX2 battery, assuming 10% is lost while charging.
+const rechargeFormSchema = createRechargeFormSchema({ capacityKwh: 39.4, chargingLossPercent: 10 });
+
 const filled: RechargeFormInput = {
   date: '02/12/2026',
   location: 'home',
+  energyMode: 'charger',
   energyKwh: '30,5',
   costMode: 'total',
   cost: '27,45',
@@ -68,6 +73,13 @@ describe('rechargeFormSchema', () => {
     });
   });
 
+  it('requires the charger kWh when informing energy that way', () => {
+    expect(messagesOf({ ...filled, energyKwh: '' })).toEqual({ energyKwh: 'validation.required' });
+    expect(messagesOf({ ...filled, energyKwh: '0' })).toEqual({
+      energyKwh: 'validation.mustBePositive',
+    });
+  });
+
   it('rejects an impossible date and a percentage above 100', () => {
     expect(messagesOf({ ...filled, date: '31/02/2026', endPercent: '120' })).toEqual({
       date: 'validation.invalidDate',
@@ -87,11 +99,58 @@ const recharge: Recharge = {
   startPercent: 20,
 };
 
+describe('rechargeFormSchema, by battery percentage', () => {
+  const byPercent: RechargeFormInput = {
+    ...filled,
+    energyMode: 'battery',
+    energyKwh: '',
+    costMode: 'perKwh',
+    cost: '0,90',
+    startPercent: '36',
+    endPercent: '50',
+  };
+
+  it('estimates the energy paid for from the % gained and marks it as an estimate', () => {
+    // 39,4 kWh × 14% = 5,52 kWh in the battery; ÷ 0,9 = 6,13 kWh from the outlet.
+    expect(rechargeFormSchema.parse(byPercent)).toMatchObject({
+      energyKwh: 6.13,
+      energySource: 'batteryEstimate',
+      startPercent: 36,
+      endPercent: 50,
+      costCents: 552,
+    });
+  });
+
+  it('ignores any kWh typed while informing energy by percentage', () => {
+    expect(rechargeFormSchema.parse({ ...byPercent, energyKwh: '99' }).energyKwh).toBe(6.13);
+  });
+
+  it('requires both percentages', () => {
+    expect(messagesOf({ ...byPercent, startPercent: '', endPercent: '' })).toEqual({
+      startPercent: 'validation.required',
+      endPercent: 'validation.required',
+    });
+  });
+
+  it('requires the battery to have gained charge', () => {
+    expect(messagesOf({ ...byPercent, startPercent: '50', endPercent: '36' })).toEqual({
+      endPercent: 'validation.endNotAboveStart',
+    });
+  });
+
+  it('does not blame a valid cost for an energy problem', () => {
+    expect(messagesOf({ ...byPercent, startPercent: '' })).toEqual({
+      startPercent: 'validation.required',
+    });
+  });
+});
+
 describe('toRechargeFormInput', () => {
   it('starts a new recharge today, at home, by total amount', () => {
     expect(toRechargeFormInput(null, '2026-12-03')).toEqual({
       date: '03/12/2026',
       location: 'home',
+      energyMode: 'charger',
       energyKwh: '',
       costMode: 'total',
       cost: '',
@@ -101,10 +160,18 @@ describe('toRechargeFormInput', () => {
     });
   });
 
+  it('repeats how energy was informed last time, priced per kWh when by percentage', () => {
+    expect(toRechargeFormInput(null, '2026-12-03', 'battery')).toMatchObject({
+      energyMode: 'battery',
+      costMode: 'perKwh',
+    });
+  });
+
   it('fills the form with an existing recharge', () => {
     expect(toRechargeFormInput(recharge, '2026-12-03')).toEqual({
       date: '02/12/2026',
       location: 'public',
+      energyMode: 'charger',
       energyKwh: '30,5',
       costMode: 'total',
       cost: '72,90',
@@ -127,6 +194,29 @@ describe('toRecharge', () => {
   it('round-trips an existing recharge through the form', () => {
     const values = rechargeFormSchema.parse(toRechargeFormInput(recharge, '2026-12-03'));
     expect(toRecharge(values, { id: 'r1', vehicleId: 'v1' })).toEqual(recharge);
+  });
+
+  it('round-trips a recharge informed by battery percentage', () => {
+    const estimated: Recharge = {
+      ...recharge,
+      location: 'home',
+      energyKwh: 6.13,
+      costCents: 552,
+      startPercent: 36,
+      endPercent: 50,
+      energySource: 'batteryEstimate',
+    };
+    const input = toRechargeFormInput(estimated, '2026-12-03');
+    expect(input).toMatchObject({ energyMode: 'battery', energyKwh: '' });
+    const values = rechargeFormSchema.parse(input);
+    expect(toRecharge(values, { id: 'r1', vehicleId: 'v1' })).toEqual(estimated);
+  });
+});
+
+describe('energyModeOf', () => {
+  it('tells how a recharge informed its energy', () => {
+    expect(energyModeOf({ energySource: 'batteryEstimate' })).toBe('battery');
+    expect(energyModeOf({})).toBe('charger');
   });
 });
 

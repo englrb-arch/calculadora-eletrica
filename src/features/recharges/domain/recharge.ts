@@ -5,6 +5,10 @@ export type ChargeLocation = (typeof chargeLocations)[number];
 
 const percentSchema = z.number().int().min(0).max(100);
 
+/** Where the energy figure came from; absent means the charger's reading. */
+export const energySources = ['charger', 'batteryEstimate'] as const;
+export type EnergySource = (typeof energySources)[number];
+
 export const rechargeSchema = z
   .object({
     id: z.string().min(1),
@@ -16,6 +20,7 @@ export const rechargeSchema = z
     odometerKm: z.number().int().nonnegative(),
     startPercent: percentSchema.optional(),
     endPercent: percentSchema.optional(),
+    energySource: z.enum(energySources).optional(),
   })
   .refine((recharge) => recharge.location !== 'free' || recharge.costCents === 0, {
     path: ['costCents'],

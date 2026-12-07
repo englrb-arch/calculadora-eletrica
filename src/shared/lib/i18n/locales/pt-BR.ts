@@ -77,6 +77,11 @@ export const ptBR = {
       odometer: 'Odômetro (km)',
       startPercent: 'Bateria antes (%)',
       endPercent: 'Bateria depois (%)',
+      energySource: 'Origem da energia',
+    },
+    energySources: {
+      charger: 'Carregador',
+      batteryEstimate: 'Estimada pela % da bateria',
     },
     expenseHeaders: {
       date: 'Data',
@@ -115,6 +120,7 @@ export const ptBR = {
       energyPlaceholder: 'Ex.: 30,5',
       energyHint: 'Como mostrado no carregador ou no app.',
       costMode: 'Como informar o valor',
+      energyMode: 'Como informar a energia',
       costTotal: 'Valor pago (R$)',
       costTotalPlaceholder: 'Ex.: 27,45',
       costPerKwh: 'Preço por kWh (R$)',
@@ -135,6 +141,15 @@ export const ptBR = {
       total: 'Valor total',
       perKwh: 'Preço por kWh',
     },
+    energyModes: {
+      charger: 'kWh do carregador',
+      battery: 'Pela % da bateria',
+    },
+    batteryEstimate: {
+      formula: '{{capacity}} kWh × ({{end}}% − {{start}}%) = {{battery}} kWh na bateria',
+      grid: '≈ {{grid}} kWh da tomada (perda estimada de {{loss}}%)',
+      missing: 'Informe a bateria antes e depois para calcular a energia.',
+    },
     odometer: {
       belowInitial: 'Não pode ser menor que o odômetro inicial ({{limit}} km).',
       belowPrevious: 'Uma recarga anterior já registrou {{limit}} km.',
@@ -142,6 +157,7 @@ export const ptBR = {
     },
     item: {
       energy: '{{kwh}} kWh',
+      energyEstimated: '≈ {{kwh}} kWh (pela %)',
       pricePerKwh: '{{price}}/kWh',
       odometer: '{{km}} km',
       free: 'Grátis',
@@ -192,6 +208,9 @@ export const ptBR = {
     initialOdometer: 'Odômetro inicial (km)',
     initialOdometerPlaceholder: 'Ex.: 15200',
     initialOdometerHint: 'Os km rodados serão contados a partir daqui.',
+    chargingLoss: 'Perda no carregamento (%)',
+    chargingLossHint:
+      'Parte da energia da tomada que se perde ao carregar. Usada para estimar os kWh quando a recarga é informada pela % da bateria.',
     saved: 'Veículo salvo.',
     saveFailed: 'Não foi possível salvar. Tente novamente.',
     initialOdometerAboveRecharges:

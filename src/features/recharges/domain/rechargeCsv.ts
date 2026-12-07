@@ -1,7 +1,7 @@
 import { formatDate } from '@/shared/lib/format';
 import { formatDecimalInput, formatMoneyInput } from '@/shared/lib/forms/numberInput';
 
-import type { ChargeLocation, Recharge } from './recharge';
+import type { ChargeLocation, EnergySource, Recharge } from './recharge';
 import { sortNewestFirst } from './rechargeForm';
 
 export type RechargeCsvHeaders = {
@@ -13,14 +13,19 @@ export type RechargeCsvHeaders = {
   odometer: string;
   startPercent: string;
   endPercent: string;
+  energySource: string;
 };
 
 /** Spreadsheet rows, oldest first, with numbers written as Brazilian spreadsheets read them. */
 export function rechargesToCsvRows(
   recharges: readonly Recharge[],
-  labels: { headers: RechargeCsvHeaders; locationLabel: (location: ChargeLocation) => string },
+  labels: {
+    headers: RechargeCsvHeaders;
+    locationLabel: (location: ChargeLocation) => string;
+    energySourceLabel: (source: EnergySource) => string;
+  },
 ): string[][] {
-  const { headers, locationLabel } = labels;
+  const { headers, locationLabel, energySourceLabel } = labels;
   const rows = [...sortNewestFirst(recharges)]
     .reverse()
     .map((recharge) => [
@@ -32,6 +37,7 @@ export function rechargesToCsvRows(
       String(recharge.odometerKm),
       recharge.startPercent?.toString() ?? '',
       recharge.endPercent?.toString() ?? '',
+      energySourceLabel(recharge.energySource ?? 'charger'),
     ]);
   return [
     [
@@ -43,6 +49,7 @@ export function rechargesToCsvRows(
       headers.odometer,
       headers.startPercent,
       headers.endPercent,
+      headers.energySource,
     ],
     ...rows,
   ];

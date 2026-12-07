@@ -6,12 +6,14 @@ describe('vehicleFormSchema', () => {
       name: ' Geely EX2 ',
       batteryCapacityKwh: '39,4',
       initialOdometerKm: '15.200',
+      chargingLossPercent: '12',
     });
 
     expect(result).toEqual({
       name: 'Geely EX2',
       batteryCapacityKwh: 39.4,
       initialOdometerKm: 15200,
+      chargingLossPercent: 12,
     });
   });
 
@@ -20,6 +22,7 @@ describe('vehicleFormSchema', () => {
       name: '',
       batteryCapacityKwh: 'abc',
       initialOdometerKm: '15,5',
+      chargingLossPercent: '10',
     });
 
     expect(result.success).toBe(false);
@@ -38,6 +41,18 @@ describe('vehicleFormSchema', () => {
       name: 'EX2',
       batteryCapacityKwh: '3940',
       initialOdometerKm: '0',
+      chargingLossPercent: '10',
+    });
+
+    expect(result.error?.issues[0]?.message).toBe('validation.tooLarge');
+  });
+
+  it('rejects an implausible charging loss', () => {
+    const result = vehicleFormSchema.safeParse({
+      name: 'EX2',
+      batteryCapacityKwh: '39,4',
+      initialOdometerKm: '0',
+      chargingLossPercent: '60',
     });
 
     expect(result.error?.issues[0]?.message).toBe('validation.tooLarge');
@@ -45,11 +60,12 @@ describe('vehicleFormSchema', () => {
 });
 
 describe('toVehicleFormInput', () => {
-  it('starts empty when there is no vehicle', () => {
+  it('starts empty, with the default charging loss, when there is no vehicle', () => {
     expect(toVehicleFormInput(null)).toEqual({
       name: '',
       batteryCapacityKwh: '',
       initialOdometerKm: '',
+      chargingLossPercent: '10',
     });
   });
 
@@ -61,14 +77,23 @@ describe('toVehicleFormInput', () => {
       initialOdometerKm: 15200,
     });
 
-    expect(input).toEqual({ name: 'EX2', batteryCapacityKwh: '39,4', initialOdometerKm: '15200' });
+    expect(input).toEqual({
+      name: 'EX2',
+      batteryCapacityKwh: '39,4',
+      initialOdometerKm: '15200',
+      chargingLossPercent: '10',
+    });
   });
 });
 
 describe('toVehicle', () => {
   it('combines the form values with the id', () => {
-    expect(
-      toVehicle({ name: 'EX2', batteryCapacityKwh: 39.4, initialOdometerKm: 15200 }, 'v1'),
-    ).toEqual({ id: 'v1', name: 'EX2', batteryCapacityKwh: 39.4, initialOdometerKm: 15200 });
+    const values = {
+      name: 'EX2',
+      batteryCapacityKwh: 39.4,
+      initialOdometerKm: 15200,
+      chargingLossPercent: 12,
+    };
+    expect(toVehicle(values, 'v1')).toEqual({ id: 'v1', ...values });
   });
 });

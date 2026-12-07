@@ -78,6 +78,13 @@ export function VehicleForm({
         hint={t('vehicle.initialOdometerHint')}
         inputMode="numeric"
       />
+      <FormTextField
+        control={control}
+        name="chargingLossPercent"
+        label={t('vehicle.chargingLoss')}
+        hint={t('vehicle.chargingLossHint')}
+        inputMode="numeric"
+      />
       <Button label={t('common.save')} loading={submitting} onPress={() => void submit()} />
     </View>
   );

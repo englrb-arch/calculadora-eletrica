@@ -21,6 +21,9 @@ const newer: Recharge = {
   energyKwh: 12.5,
   costCents: 0,
   odometerKm: 15400,
+  startPercent: 60,
+  endPercent: 90,
+  energySource: 'batteryEstimate',
 };
 
 async function renderOverview(options: Parameters<typeof setupRecharges>[0]) {
@@ -55,6 +58,7 @@ describe('RechargesOverview', () => {
     expect(items).toHaveLength(2);
     expect(within(items[0]!).getByText('01/12/2026')).toBeOnTheScreen();
     expect(within(items[0]!).getByText('Grátis', { exact: true })).toBeOnTheScreen();
+    expect(within(items[0]!).getByText('Grátis · ≈ 12,5 kWh (pela %)')).toBeOnTheScreen();
     expect(within(items[1]!).getByText('Casa · 30,0 kWh')).toBeOnTheScreen();
     expect(within(items[1]!).getByText(/R\$\s0,90\/kWh/)).toBeOnTheScreen();
     expect(within(items[1]!).getByText('15.200 km')).toBeOnTheScreen();

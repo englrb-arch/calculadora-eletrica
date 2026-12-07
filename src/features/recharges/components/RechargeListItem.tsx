@@ -15,7 +15,11 @@ export function RechargeListItem({ recharge, onPress }: RechargeListItemProps) {
   const { t } = useTranslation();
   const date = formatDate(recharge.date);
   const location = t(`recharges.locations.${recharge.location}`);
-  const energy = t('recharges.item.energy', { kwh: formatNumber(recharge.energyKwh, 1) });
+  const kwh = formatNumber(recharge.energyKwh, 1);
+  const energy =
+    recharge.energySource === 'batteryEstimate'
+      ? t('recharges.item.energyEstimated', { kwh })
+      : t('recharges.item.energy', { kwh });
   const odometer = t('recharges.item.odometer', { km: formatNumber(recharge.odometerKm) });
   const isFree = recharge.location === 'free';
   const cost = isFree ? t('recharges.item.free') : formatCurrency(recharge.costCents);

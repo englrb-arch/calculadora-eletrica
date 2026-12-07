@@ -58,11 +58,28 @@ test('recharges are exported as a CSV download', async ({ page }) => {
 
   expect(download.suggestedFilename()).toMatch(/^recargas-\d{4}-\d{2}-\d{2}\.csv$/);
   const content = await readFile(await download.path(), 'utf8');
-  expect(content).toContain('20/11/2026;Casa;30,5;27,45;0,90;15300;;');
+  expect(content).toContain('20/11/2026;Casa;30,5;27,45;0,90;15300;;;Carregador');
 });
 
 test('a deep link to a screen opens it directly', async ({ page }) => {
   const screen = onActiveScreen(page);
   await page.goto('/expenses');
   await expect(screen.text('Cadastre seu veículo')).toBeVisible();
+});
+
+test('a recharge can be informed by battery percentage', async ({ page }) => {
+  const screen = onActiveScreen(page);
+  await registerVehicle(page);
+
+  await screen.tab(/Recargas/).click();
+  await screen.button('Registrar recarga').click();
+  await screen.radio('Pela % da bateria').click();
+  await screen.field('Bateria antes (%)').fill('36');
+  await screen.field('Bateria depois (%)').fill('50');
+  await expect(screen.text('39,4 kWh × (50% − 36%) = 5,5 kWh na bateria')).toBeVisible();
+  await screen.field('Preço por kWh (R$)').fill('0,90');
+  await screen.field('Odômetro (km)').fill('15300');
+  await screen.button('Salvar').click();
+
+  await expect(screen.button(/≈ 6,1 kWh \(pela %\)/)).toBeVisible();
 });

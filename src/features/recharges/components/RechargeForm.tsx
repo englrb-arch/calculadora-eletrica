@@ -1,25 +1,34 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { formatNumber } from '@/shared/lib/format';
 import { maskDateInput } from '@/shared/lib/forms/dateInput';
-import { Button, spacing, type ChoiceOption } from '@/shared/ui';
+import { parseIntegerInput } from '@/shared/lib/forms/numberInput';
+import { AppText, Button, Card, spacing, type ChoiceOption } from '@/shared/ui';
 import { FormChoiceChips } from '@/shared/ui/form/FormChoiceChips';
 import { FormTextField } from '@/shared/ui/form/FormTextField';
 import { translatedErrorType } from '@/shared/ui/form/useFieldErrorText';
 
+import { energyFromBatteryPercent } from '../domain/batteryEnergy';
 import { chargeLocations, type ChargeLocation } from '../domain/recharge';
 import {
   costModes,
-  rechargeFormSchema,
+  createRechargeFormSchema,
+  energyModes,
+  type BatteryInfo,
   type CostMode,
+  type EnergyMode,
   type RechargeFormInput,
   type RechargeFormValues,
 } from '../domain/rechargeForm';
 
 export type RechargeFormProps = {
   defaultValues: RechargeFormInput;
+  /** The vehicle's battery, used to estimate kWh from the battery percentage. */
+  battery: BatteryInfo;
   submitting: boolean;
   onSubmit: (values: RechargeFormValues) => void;
   /** Checks the odometer against other readings; returns a translated message when it doesn't fit. */
@@ -28,25 +37,37 @@ export type RechargeFormProps = {
 
 export function RechargeForm({
   defaultValues,
+  battery,
   submitting,
   onSubmit,
   checkOdometer,
 }: RechargeFormProps) {
   const { t } = useTranslation();
-  const { control, handleSubmit, setError } = useForm<
+  const { control, handleSubmit, setError, setValue, getValues } = useForm<
     RechargeFormInput,
     unknown,
     RechargeFormValues
   >({
-    resolver: zodResolver(rechargeFormSchema),
+    resolver: zodResolver(createRechargeFormSchema(battery)),
     defaultValues,
   });
   const location = useWatch({ control, name: 'location' });
+  const energyMode = useWatch({ control, name: 'energyMode' });
   const costMode = useWatch({ control, name: 'costMode' });
+  const byBattery = energyMode === 'battery';
+
+  // Chargers that don't show kWh rarely show the total either: price per kWh is the natural input.
+  useEffect(() => {
+    if (byBattery && getValues('cost') === '') setValue('costMode', 'perKwh');
+  }, [byBattery, getValues, setValue]);
 
   const locationOptions: ChoiceOption<ChargeLocation>[] = chargeLocations.map((value) => ({
     value,
     label: t(`recharges.locations.${value}`),
+  }));
+  const energyModeOptions: ChoiceOption<EnergyMode>[] = energyModes.map((value) => ({
+    value,
+    label: t(`recharges.energyModes.${value}`),
   }));
   const costModeOptions: ChoiceOption<CostMode>[] = costModes.map((value) => ({
     value,
@@ -66,6 +87,8 @@ export function RechargeForm({
     onSubmit(values);
   });
 
+  const percentHint = byBattery ? undefined : t('recharges.fields.optional');
+
   return (
     <View style={styles.form}>
       <FormTextField
@@ -82,14 +105,43 @@ export function RechargeForm({
         label={t('recharges.fields.location')}
         options={locationOptions}
       />
-      <FormTextField
+      <FormChoiceChips
         control={control}
-        name="energyKwh"
-        label={t('recharges.fields.energy')}
-        placeholder={t('recharges.fields.energyPlaceholder')}
-        hint={t('recharges.fields.energyHint')}
-        inputMode="decimal"
+        name="energyMode"
+        label={t('recharges.fields.energyMode')}
+        options={energyModeOptions}
       />
+      {!byBattery && (
+        <FormTextField
+          control={control}
+          name="energyKwh"
+          label={t('recharges.fields.energy')}
+          placeholder={t('recharges.fields.energyPlaceholder')}
+          hint={t('recharges.fields.energyHint')}
+          inputMode="decimal"
+        />
+      )}
+      <View style={styles.row}>
+        <View style={styles.rowItem}>
+          <FormTextField
+            control={control}
+            name="startPercent"
+            label={t('recharges.fields.startPercent')}
+            hint={percentHint}
+            inputMode="numeric"
+          />
+        </View>
+        <View style={styles.rowItem}>
+          <FormTextField
+            control={control}
+            name="endPercent"
+            label={t('recharges.fields.endPercent')}
+            hint={percentHint}
+            inputMode="numeric"
+          />
+        </View>
+      </View>
+      {byBattery && <BatteryEnergyPreview control={control} battery={battery} />}
       {location !== 'free' && (
         <>
           <FormChoiceChips
@@ -126,30 +178,61 @@ export function RechargeForm({
         placeholder={t('recharges.fields.odometerPlaceholder')}
         inputMode="numeric"
       />
-      <View style={styles.row}>
-        <View style={styles.rowItem}>
-          <FormTextField
-            control={control}
-            name="startPercent"
-            label={t('recharges.fields.startPercent')}
-            hint={t('recharges.fields.optional')}
-            inputMode="numeric"
-          />
-        </View>
-        <View style={styles.rowItem}>
-          <FormTextField
-            control={control}
-            name="endPercent"
-            label={t('recharges.fields.endPercent')}
-            hint={t('recharges.fields.optional')}
-            inputMode="numeric"
-          />
-        </View>
-      </View>
       <Button label={t('common.save')} loading={submitting} onPress={() => void submit()} />
     </View>
   );
 }
+
+/** Shows, as the user types, how the battery percentage becomes kWh. */
+function BatteryEnergyPreview({
+  control,
+  battery,
+}: {
+  control: RechargeFormControl;
+  battery: BatteryInfo;
+}) {
+  const { t } = useTranslation();
+  const start = parseIntegerInput(useWatch({ control, name: 'startPercent' }));
+  const end = parseIntegerInput(useWatch({ control, name: 'endPercent' }));
+  const ready = start !== null && end !== null && start <= 100 && end <= 100 && end > start;
+
+  if (!ready) {
+    return (
+      <AppText variant="caption" color="textMuted">
+        {t('recharges.batteryEstimate.missing')}
+      </AppText>
+    );
+  }
+
+  const energy = energyFromBatteryPercent({
+    capacityKwh: battery.capacityKwh,
+    chargingLossPercent: battery.chargingLossPercent,
+    startPercent: start,
+    endPercent: end,
+  });
+  return (
+    <Card accessibilityLiveRegion="polite">
+      <AppText>
+        {t('recharges.batteryEstimate.formula', {
+          capacity: formatNumber(battery.capacityKwh, 1),
+          start,
+          end,
+          battery: formatNumber(energy.batteryKwh, 1),
+        })}
+      </AppText>
+      <AppText variant="caption" color="textMuted">
+        {t('recharges.batteryEstimate.grid', {
+          grid: formatNumber(energy.gridKwh, 1),
+          loss: battery.chargingLossPercent,
+        })}
+      </AppText>
+    </Card>
+  );
+}
+
+type RechargeFormControl = ReturnType<
+  typeof useForm<RechargeFormInput, unknown, RechargeFormValues>
+>['control'];
 
 const styles = StyleSheet.create({
   form: {

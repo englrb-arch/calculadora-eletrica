@@ -38,6 +38,7 @@ describe('VehicleSettings', () => {
       name: 'Geely EX2',
       batteryCapacityKwh: 39.4,
       initialOdometerKm: 15200,
+      chargingLossPercent: 10,
     });
   });
 

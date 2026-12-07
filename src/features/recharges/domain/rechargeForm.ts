@@ -14,79 +14,139 @@ import {
   parseMoneyInput,
 } from '@/shared/lib/forms/numberInput';
 
+import { energyFromBatteryPercent } from './batteryEnergy';
 import { chargeLocations, costCentsFromUnitPrice, rechargeSchema, type Recharge } from './recharge';
 
 /** How the user informs the cost: the amount paid, or the price per kWh. */
 export const costModes = ['total', 'perKwh'] as const;
 export type CostMode = (typeof costModes)[number];
 
-export const rechargeFormSchema = z
-  .object({
-    date: dateField(),
-    location: z.enum(chargeLocations),
-    energyKwh: decimalField({ max: 300 }),
-    costMode: z.enum(costModes),
-    cost: z.string(),
-    odometerKm: integerField(),
-    startPercent: optionalPercentField(),
-    endPercent: optionalPercentField(),
-  })
-  .transform(({ cost, costMode, ...values }, ctx) => {
-    let costCents = 0;
-    let valid = true;
+/** How the user informs the energy: the charger's kWh, or the battery % gained. */
+export const energyModes = ['charger', 'battery'] as const;
+export type EnergyMode = (typeof energyModes)[number];
 
-    if (values.location !== 'free') {
-      if (costMode === 'total') {
-        const total = parseMoneyInput(cost);
-        if (total !== null) costCents = total;
-        else valid = false;
+/** What the battery-% estimate needs from the vehicle. */
+export type BatteryInfo = { capacityKwh: number; chargingLossPercent: number };
+
+const chargerEnergyField = decimalField({ max: 300 });
+
+export function createRechargeFormSchema(battery: BatteryInfo) {
+  return z
+    .object({
+      date: dateField(),
+      location: z.enum(chargeLocations),
+      energyMode: z.enum(energyModes),
+      energyKwh: z.string(),
+      costMode: z.enum(costModes),
+      cost: z.string(),
+      odometerKm: integerField(),
+      startPercent: optionalPercentField(),
+      endPercent: optionalPercentField(),
+    })
+    .transform(({ cost, costMode, energyMode, energyKwh, ...values }, ctx) => {
+      let costCents = 0;
+      let valid = true;
+      const { startPercent, endPercent } = values;
+
+      let energy = 0;
+      if (energyMode === 'charger') {
+        const parsed = chargerEnergyField.safeParse(energyKwh);
+        if (parsed.success) energy = parsed.data;
+        else {
+          const message = parsed.error.issues[0]?.message ?? 'validation.invalidNumber';
+          ctx.addIssue({ code: 'custom', path: ['energyKwh'], message });
+          valid = false;
+        }
       } else {
-        // The price per kWh can have more than two decimals (e.g. R$ 0,8935), so it isn't rounded.
-        const price = parseDecimalInput(cost.replace(/R\$/i, ''));
-        if (price !== null) costCents = costCentsFromUnitPrice(price * 100, values.energyKwh);
-        else valid = false;
+        for (const field of ['startPercent', 'endPercent'] as const) {
+          if (values[field] === undefined) {
+            ctx.addIssue({ code: 'custom', path: [field], message: 'validation.required' });
+            valid = false;
+          }
+        }
+        if (startPercent !== undefined && endPercent !== undefined && endPercent > startPercent) {
+          energy = energyFromBatteryPercent({
+            capacityKwh: battery.capacityKwh,
+            chargingLossPercent: battery.chargingLossPercent,
+            startPercent,
+            endPercent,
+          }).gridKwh;
+        }
       }
-      if (!valid) {
-        const message = cost.trim() === '' ? 'validation.required' : 'validation.invalidNumber';
-        ctx.addIssue({ code: 'custom', path: ['cost'], message });
+
+      if (values.location !== 'free') {
+        let costValid = true;
+        if (costMode === 'total') {
+          const total = parseMoneyInput(cost);
+          if (total !== null) costCents = total;
+          else costValid = false;
+        } else {
+          // The price per kWh can have more than two decimals (e.g. R$ 0,8935), so it isn't rounded.
+          const price = parseDecimalInput(cost.replace(/R\$/i, ''));
+          if (price !== null) costCents = costCentsFromUnitPrice(price * 100, energy);
+          else costValid = false;
+        }
+        if (!costValid) {
+          const message = cost.trim() === '' ? 'validation.required' : 'validation.invalidNumber';
+          ctx.addIssue({ code: 'custom', path: ['cost'], message });
+          valid = false;
+        }
       }
-    }
 
-    const { startPercent, endPercent } = values;
-    if (startPercent !== undefined && endPercent !== undefined && endPercent <= startPercent) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['endPercent'],
-        message: 'validation.endNotAboveStart',
-      });
-      valid = false;
-    }
+      if (startPercent !== undefined && endPercent !== undefined && endPercent <= startPercent) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['endPercent'],
+          message: 'validation.endNotAboveStart',
+        });
+        valid = false;
+      }
 
-    return valid ? { ...values, costCents } : z.NEVER;
-  });
+      return valid
+        ? {
+            ...values,
+            energyKwh: energy,
+            energySource: energyMode === 'battery' ? ('batteryEstimate' as const) : undefined,
+            costCents,
+          }
+        : z.NEVER;
+    });
+}
 
+type RechargeFormSchema = ReturnType<typeof createRechargeFormSchema>;
 /** What the inputs hold (text and choices). */
-export type RechargeFormInput = z.input<typeof rechargeFormSchema>;
+export type RechargeFormInput = z.input<RechargeFormSchema>;
 /** What a valid form produces. */
-export type RechargeFormValues = z.output<typeof rechargeFormSchema>;
+export type RechargeFormValues = z.output<RechargeFormSchema>;
 
-export function toRechargeFormInput(recharge: Recharge | null, today: string): RechargeFormInput {
+/**
+ * Form values for an existing recharge, or the defaults for a new one: today, at home, and the
+ * same way of informing energy as the last recharge (the user's charger rarely changes).
+ */
+export function toRechargeFormInput(
+  recharge: Recharge | null,
+  today: string,
+  lastEnergyMode: EnergyMode = 'charger',
+): RechargeFormInput {
   if (recharge === null) {
     return {
       date: formatDate(today),
       location: 'home',
+      energyMode: lastEnergyMode,
       energyKwh: '',
-      costMode: 'total',
+      costMode: lastEnergyMode === 'battery' ? 'perKwh' : 'total',
       cost: '',
       odometerKm: '',
       startPercent: '',
       endPercent: '',
     };
   }
+  const estimated = recharge.energySource === 'batteryEstimate';
   return {
     date: formatDate(recharge.date),
     location: recharge.location,
-    energyKwh: formatDecimalInput(recharge.energyKwh),
+    energyMode: estimated ? 'battery' : 'charger',
+    energyKwh: estimated ? '' : formatDecimalInput(recharge.energyKwh),
     costMode: 'total',
     cost: recharge.location === 'free' ? '' : formatMoneyInput(recharge.costCents),
     odometerKm: String(recharge.odometerKm),
@@ -107,4 +167,8 @@ export function sortNewestFirst<T extends { date: string; odometerKm: number }>(
   items: readonly T[],
 ): T[] {
   return [...items].sort((a, b) => b.date.localeCompare(a.date) || b.odometerKm - a.odometerKm);
+}
+
+export function energyModeOf(recharge: Pick<Recharge, 'energySource'>): EnergyMode {
+  return recharge.energySource === 'batteryEstimate' ? 'battery' : 'charger';
 }

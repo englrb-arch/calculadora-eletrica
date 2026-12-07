@@ -10,7 +10,10 @@ const headers: RechargeCsvHeaders = {
   odometer: 'Odômetro (km)',
   startPercent: 'Bateria antes (%)',
   endPercent: 'Bateria depois (%)',
+  energySource: 'Origem da energia',
 };
+const energySourceLabel = (source: string) =>
+  ({ charger: 'Carregador', batteryEstimate: 'Estimada pela %' })[source] ?? source;
 const locationLabel = (location: string) =>
   ({ home: 'Casa', free: 'Grátis' })[location] ?? location;
 
@@ -23,6 +26,9 @@ const recharges: Recharge[] = [
     energyKwh: 12.5,
     costCents: 0,
     odometerKm: 16450,
+    startPercent: 60,
+    endPercent: 90,
+    energySource: 'batteryEstimate',
   },
   {
     id: 'r1',
@@ -39,7 +45,7 @@ const recharges: Recharge[] = [
 
 describe('rechargesToCsvRows', () => {
   it('writes a header and one row per recharge, oldest first, in Brazilian number format', () => {
-    expect(rechargesToCsvRows(recharges, { headers, locationLabel })).toEqual([
+    expect(rechargesToCsvRows(recharges, { headers, locationLabel, energySourceLabel })).toEqual([
       [
         'Data',
         'Local',
@@ -49,9 +55,10 @@ describe('rechargesToCsvRows', () => {
         'Odômetro (km)',
         'Bateria antes (%)',
         'Bateria depois (%)',
+        'Origem da energia',
       ],
-      ['20/11/2026', 'Casa', '30,5', '27,45', '0,90', '15200', '20', '90'],
-      ['02/12/2026', 'Grátis', '12,5', '0,00', '0,00', '16450', '', ''],
+      ['20/11/2026', 'Casa', '30,5', '27,45', '0,90', '15200', '20', '90', 'Carregador'],
+      ['02/12/2026', 'Grátis', '12,5', '0,00', '0,00', '16450', '60', '90', 'Estimada pela %'],
     ]);
   });
 });
