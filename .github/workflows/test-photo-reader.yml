@@ -1,0 +1,38 @@
+name: Test photo reader
+
+# Reads a photo through the deployed Worker, exactly as the app does. Run it from the Actions tab
+# or the API with a small JPEG in base64 (workflow inputs are limited to ~65 KB). The photo is not
+# stored in the repository and is not printed in the logs.
+on:
+  workflow_dispatch:
+    inputs:
+      image_base64:
+        description: JPEG photo of the car's trip screen, in base64 (up to ~60 KB)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    env:
+      WORKER_URL: https://calculadora-eletrica-foto.eng-lrb.workers.dev
+      PHOTO_ACCESS_CODE: ${{ secrets.PHOTO_ACCESS_CODE }}
+      IMAGE: ${{ inputs.image_base64 }}
+    steps:
+      - name: Read the photo through the Worker
+        run: |
+          jq -n --arg image "$IMAGE" '{image: $image, mediaType: "image/jpeg"}' > body.json
+          code=$(curl -s -o response.json -w '%{http_code}' -X POST "$WORKER_URL/read" \
+            -H 'Content-Type: application/json' -H "X-Access-Code: $PHOTO_ACCESS_CODE" \
+            --data @body.json)
+          echo "HTTP $code"
+          jq . response.json || cat response.json
+          {
+            echo "### Photo reading (HTTP $code)"
+            echo '```json'
+            jq . response.json || cat response.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = 200 ]
