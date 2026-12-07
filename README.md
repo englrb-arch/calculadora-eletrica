@@ -17,6 +17,11 @@ aparelho (ou no navegador, na versão web).
 O app abre em tela cheia, com ícone próprio. No iPhone, o app da tela de início guarda os dados
 separado do Safari: depois de instalar, use sempre pelo ícone.
 
+**Funciona sem internet:** depois da primeira abertura com conexão, o app abre e salva dados
+offline (um service worker guarda os arquivos do app; os dados já ficam no aparelho). Só a leitura
+por foto precisa de internet. Quando sai uma versão nova, ela é baixada em segundo plano e passa a
+valer na próxima vez que o app for aberto.
+
 ## Funcionalidades
 
 - **Ajustes:** veículo (bateria e odômetro inicial), comparação com carro a combustão (R$/L e km/L)
