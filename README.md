@@ -70,8 +70,9 @@ app. Para ativar:
 3. **GitHub:** em Settings → Secrets and variables → Actions, crie os secrets
    `ANTHROPIC_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `PHOTO_ACCESS_CODE`
    (um código que você inventa e depois digita em Ajustes no app).
-4. Rode o workflow **Deploy photo reader** e coloque o endereço do Worker em
-   `EXPO_PUBLIC_PHOTO_READER_URL` no `.github/workflows/deploy.yml`.
+4. Rode o workflow **Deploy photo reader**. Ele publica o Worker e testa se a chave e o código
+   funcionam. O endereço do Worker fica em `EXPO_PUBLIC_PHOTO_READER_URL` no
+   `.github/workflows/deploy.yml`.
 
 Sem o endereço configurado, o recurso fica escondido no app.
 

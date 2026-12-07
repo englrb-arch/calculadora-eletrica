@@ -30,6 +30,8 @@ jobs:
         run: npm run build:web
         env:
           EXPO_BASE_URL: /${{ github.event.repository.name }}
+          # The photo reader Worker (see worker/ and deploy-photo-reader.yml).
+          EXPO_PUBLIC_PHOTO_READER_URL: https://calculadora-eletrica-foto.eng-lrb.workers.dev
       # Pages has no SPA rewrites: serving the app as the 404 page makes deep links work.
       - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3

@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Printed by `wrangler deploy`; the web app is built with the same address (deploy.yml).
+  WORKER_URL: https://calculadora-eletrica-foto.eng-lrb.workers.dev
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -53,3 +57,29 @@ jobs:
         run: |
           printf '%s' "$ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY
           printf '%s' "$PHOTO_ACCESS_CODE" | npx wrangler secret put PHOTO_ACCESS_CODE
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Smoke test the deployed Worker
+        run: |
+          # 1x1 blank PNG: a real call to Claude for a fraction of a cent, proving key and credits.
+          png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
+          sleep 10 # let the new secrets reach the Worker
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$WORKER_URL/read" \
+            -H 'Content-Type: application/json' -H 'X-Access-Code: wrong-code' \
+            --data '{"image":"a","mediaType":"image/png"}')
+          [ "$code" = 401 ] || { echo "::error::A wrong access code should get 401, got $code"; exit 1; }
+          curl -s -D - -o /dev/null -X OPTIONS "$WORKER_URL/read" -H 'Origin: https://englrb-arch.github.io' \
+            | grep -qi '^access-control-allow-origin: https://englrb-arch.github.io' \
+            || { echo "::error::The Worker does not allow the web app's origin"; exit 1; }
+          for attempt in 1 2 3; do
+            code=$(curl -s -o response.json -w '%{http_code}' -X POST "$WORKER_URL/read" \
+              -H 'Content-Type: application/json' -H "X-Access-Code: $PHOTO_ACCESS_CODE" \
+              --data "{\"image\":\"$png\",\"mediaType\":\"image/png\"}")
+            [ "$code" = 401 ] && { sleep 10; continue; }
+            break
+          done
+          echo "Blank image read: HTTP $code $(cat response.json)"
+          case "$code" in
+            200|422) echo "The photo reader works." ;;
+            401) echo "::error::The access code was refused. Check PHOTO_ACCESS_CODE."; exit 1 ;;
+            *) echo "::error::Reading failed (HTTP $code). Check ANTHROPIC_API_KEY and the credits in the Anthropic Console."; exit 1 ;;
+          esac
