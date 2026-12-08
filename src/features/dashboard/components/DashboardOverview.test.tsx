@@ -266,6 +266,18 @@ describe('DashboardOverview', () => {
     // 500 km at R$ 6,29/L and 10 km/L = R$ 314,50; energy cost R$ 54,00.
     expect(await screen.findByText(money('R$ 314,50'))).toBeOnTheScreen();
     expect(screen.getByText('Você economizou')).toBeOnTheScreen();
-    expect(screen.getByText(money('R$ 260,50'))).toBeOnTheScreen();
+    expect(screen.getAllByText(money('R$ 260,50'))).toHaveLength(2);
+    // The headline repeats the savings under the cost per km.
+    expect(
+      screen.getByText(/^Você economizou R\$\s260,50 em relação à combustão$/),
+    ).toBeOnTheScreen();
+  });
+
+  it('puts the add-recharge action on the dashboard', async () => {
+    const handlers = await renderDashboard();
+
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Registrar recarga' }));
+
+    expect(handlers.onAddRecharge).toHaveBeenCalled();
   });
 });

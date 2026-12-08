@@ -10,6 +10,7 @@ export default function ExpensesLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
+        headerTitleStyle: { fontSize: 20, fontWeight: '800' },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.background },
       }}>

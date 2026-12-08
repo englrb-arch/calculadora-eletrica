@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -16,6 +16,8 @@ import {
   ErrorState,
   LoadingState,
   spacing,
+  StatList,
+  StatRow,
   StatTile,
   type ChoiceOption,
 } from '@/shared/ui';
@@ -34,6 +36,7 @@ import {
   computeSummary,
   computeUsageBreakdown,
 } from '../domain/metrics';
+import { compareWithCombustion } from '../domain/combustion';
 import { periodRange, periods, type Period } from '../domain/periods';
 import { useCombustionReference } from '../hooks/useCombustionReference';
 import { AutonomyByMonthCard } from './AutonomyByMonthCard';
@@ -112,6 +115,14 @@ export function DashboardOverview({
   const autonomyThisMonth = computeAutonomy(autonomyInput, periodRange('month', today));
   const trend = computeAutonomyTrend(autonomyInput, today);
   const hasData = summary.rechargeCount > 0 || summary.totalCostCents > 0;
+  const savingsCents =
+    reference.data && summary.distanceKm > 0
+      ? compareWithCombustion({
+          distanceKm: summary.distanceKm,
+          electricCostCents: summary.energyCostCents,
+          reference: reference.data,
+        }).savingsCents
+      : null;
 
   const periodOptions: ChoiceOption<Period>[] = periods.map((value) => ({
     value,
@@ -140,22 +151,34 @@ export function DashboardOverview({
         </Card>
       ) : (
         <>
-          <StatTile
-            hero
-            label={t('dashboard.totalCostPerKm')}
-            value={perKm(summary.totalCostPerKmCents)}
-            caption={
-              summary.distanceKm === 0
-                ? t('dashboard.notEnoughData')
-                : t('dashboard.totalCostPerKmCaption')
-            }
-          />
-          <TileRow>
+          <View>
             <StatTile
+              hero
+              label={t('dashboard.totalCostPerKm')}
+              value={perKm(summary.totalCostPerKmCents)}
+              caption={
+                summary.distanceKm === 0
+                  ? t('dashboard.notEnoughData')
+                  : t('dashboard.totalCostPerKmCaption')
+              }
+            />
+            {savingsCents !== null && savingsCents > 0 && (
+              <AppText color="success" style={styles.savings}>
+                {t('dashboard.heroSavings', { value: formatCurrency(savingsCents) })}
+              </AppText>
+            )}
+          </View>
+          <Button label={t('dashboard.addRecharge')} onPress={onAddRecharge} />
+
+          <AppText variant="subtitle" accessibilityRole="header" style={styles.section}>
+            {t('dashboard.summaryTitle')}
+          </AppText>
+          <StatList>
+            <StatRow
               label={t('dashboard.energyCostPerKm')}
               value={perKm(summary.energyCostPerKmCents)}
             />
-            <StatTile
+            <StatRow
               label={t('dashboard.costPer100Km')}
               value={
                 summary.totalCostPerKmCents === null
@@ -163,9 +186,7 @@ export function DashboardOverview({
                   : formatCurrency(summary.totalCostPerKmCents * 100)
               }
             />
-          </TileRow>
-          <TileRow>
-            <StatTile
+            <StatRow
               label={t('dashboard.consumption')}
               value={kwhPer100(summary.consumptionKwhPer100Km)}
               caption={
@@ -176,29 +197,27 @@ export function DashboardOverview({
                   : t('dashboard.consumptionCaption')
               }
             />
-            <StatTile label={t('dashboard.distance')} value={km(summary.distanceKm)} />
-          </TileRow>
-          {rates && (
-            <TileRow>
-              <StatTile
+            <StatRow label={t('dashboard.distance')} value={km(summary.distanceKm)} />
+            {rates && (
+              <StatRow
                 label={t('dashboard.kmPerDay')}
                 value={t('dashboard.km', { value: formatNumber(rates.kmPerDay, 1) })}
                 caption={t('dashboard.perDayCaption', { count: rates.days })}
               />
-              <StatTile
+            )}
+            {rates && (
+              <StatRow
                 label={t('dashboard.costPerDay')}
                 value={formatCurrency(rates.costPerDayCents)}
                 caption={t('dashboard.perDayCaption', { count: rates.days })}
               />
-            </TileRow>
-          )}
-          <TileRow>
-            <StatTile
+            )}
+            <StatRow
               label={t('dashboard.rechargeTotal')}
               value={formatCurrency(summary.energyCostCents)}
               caption={t('dashboard.rechargeCount', { count: summary.rechargeCount })}
             />
-            <StatTile
+            <StatRow
               label={t('dashboard.totalCost')}
               value={formatCurrency(summary.totalCostCents)}
               caption={t('dashboard.totalCostCaption', {
@@ -206,17 +225,15 @@ export function DashboardOverview({
                 other: formatCurrency(summary.otherExpensesCents),
               })}
             />
-          </TileRow>
-          <TileRow>
             {rates?.monthlyAverageCents != null && (
-              <StatTile
+              <StatRow
                 label={t('dashboard.monthlyAverage')}
                 value={formatCurrency(rates.monthlyAverageCents)}
                 caption={t('dashboard.monthlyAverageCaption')}
               />
             )}
             {summary.averagePricePerKwhCents !== null && (
-              <StatTile
+              <StatRow
                 label={t('dashboard.fullCharge')}
                 value={formatCurrency(
                   fullChargeCostCents({
@@ -231,18 +248,18 @@ export function DashboardOverview({
                 })}
               />
             )}
-          </TileRow>
+          </StatList>
 
           <AppText variant="subtitle" accessibilityRole="header" style={styles.section}>
             {t('dashboard.autonomyTitle')}
           </AppText>
-          <TileRow>
-            <StatTile
+          <StatList>
+            <StatRow
               label={t('dashboard.autonomyAverage')}
               value={km(autonomy?.autonomyKm)}
               caption={autonomy ? t(`dashboard.autonomyBasis.${autonomy.basis}`) : undefined}
             />
-            <StatTile
+            <StatRow
               label={t('dashboard.autonomyThisMonth')}
               value={km(autonomyThisMonth?.autonomyKm)}
               caption={
@@ -251,9 +268,7 @@ export function DashboardOverview({
                   : t('dashboard.notEnoughData')
               }
             />
-          </TileRow>
-          <TileRow>
-            <StatTile
+            <StatRow
               label={t('dashboard.trend')}
               value={
                 trend
@@ -269,12 +284,12 @@ export function DashboardOverview({
                   : t('dashboard.trendUnavailable', { km: minTrendDistanceKm })
               }
             />
-            <StatTile
+            <StatRow
               label={t('dashboard.batteryConsumption')}
               value={kwhPer100(autonomy?.batteryKwhPer100Km)}
               caption={autonomy ? t(`dashboard.autonomyBasis.${autonomy.basis}`) : undefined}
             />
-          </TileRow>
+          </StatList>
 
           <CombustionComparisonCard
             distanceKm={summary.distanceKm}
@@ -297,28 +312,12 @@ export function DashboardOverview({
   );
 }
 
-/** Tiles side by side with equal width and height; a lone tile keeps half the width. */
-function TileRow({ children }: { children: ReactNode }) {
-  const tiles = Children.toArray(children).filter(isValidElement<{ style?: unknown }>);
-  if (tiles.length === 0) return null;
-  return (
-    <View style={styles.row}>
-      {tiles.map((tile) => cloneElement(tile, { style: styles.tile }))}
-      {tiles.length < 2 && <View style={styles.tile} />}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
     gap: spacing.md,
   },
-  row: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  tile: {
-    flex: 1,
+  savings: {
+    fontWeight: '600',
   },
   section: {
     marginTop: spacing.sm,

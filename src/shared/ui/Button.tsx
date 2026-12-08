@@ -63,7 +63,7 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: minTouchSize,
+    minHeight: minTouchSize + 4,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

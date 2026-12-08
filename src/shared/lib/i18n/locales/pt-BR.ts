@@ -76,6 +76,8 @@ export const ptBR = {
     autonomyMonthRow: '{{month}}: {{km}} km de autonomia, {{distance}} km rodados',
     totalCostPerKm: 'Custo total por km',
     totalCostPerKmCaption: 'Energia + outros gastos',
+    heroSavings: 'Você economizou {{value}} em relação à combustão',
+    summaryTitle: 'Resumo do período',
     energyCostPerKm: 'Energia por km',
     consumption: 'Consumo médio',
     consumptionCaption: 'Pelas recargas, incluindo as perdas do carregamento',

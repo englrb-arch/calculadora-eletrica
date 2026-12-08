@@ -45,11 +45,12 @@ export default function RootLayout() {
 
   return (
     <AppProviders>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Tabs
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.text,
+          headerTitleStyle: { fontSize: 20, fontWeight: '800' },
           headerShadowVisible: false,
           tabBarStyle: {
             backgroundColor: colors.surface,
@@ -60,7 +61,7 @@ export default function RootLayout() {
           },
           tabBarActiveTintColor: colors.primary,
           tabBarInactiveTintColor: colors.textMuted,
-          tabBarLabelStyle: { fontSize: 12, lineHeight: 16 },
+          tabBarLabelStyle: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
           sceneStyle: { backgroundColor: colors.background },
         }}>
         <Tabs.Screen

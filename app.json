@@ -6,11 +6,11 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "calculadoraeletrica",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0a0f1a",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f3f5f8",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0a0f1a",
+        "backgroundColor": "#f3f5f8",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -20,7 +20,7 @@
       "output": "single",
       "favicon": "./assets/images/favicon.png",
       "lang": "pt-BR",
-      "themeColor": "#0a0f1a",
+      "themeColor": "#f3f5f8",
       "description": "Registre recargas, km e gastos do seu carro elétrico e veja o custo real por km."
     },
     "plugins": [
@@ -28,7 +28,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0a0f1a",
+          "backgroundColor": "#f3f5f8",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }

@@ -18,13 +18,11 @@ export function StatTile({ label, value, caption, hero = false, style, ...props 
       accessible
       accessibilityLabel={[label, value, caption].filter(Boolean).join(', ')}
       {...props}
-      style={[styles.tile, style]}>
+      style={[hero ? styles.hero : styles.tile, style]}>
       <AppText variant="caption" color="textMuted">
         {label}
       </AppText>
-      <AppText variant={hero ? 'title' : 'subtitle'} style={hero && styles.heroValue}>
-        {value}
-      </AppText>
+      <AppText variant={hero ? 'display' : 'subtitle'}>{value}</AppText>
       {caption !== undefined && (
         <AppText variant="caption" color="textMuted">
           {caption}
@@ -43,8 +41,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  heroValue: {
-    fontSize: 32,
-    lineHeight: 40,
+  hero: {
+    gap: spacing.xs,
+    paddingVertical: spacing.xs,
   },
 });

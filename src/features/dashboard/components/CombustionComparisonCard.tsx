@@ -65,7 +65,7 @@ export function CombustionComparisonCard({
         <AppText variant="subtitle">
           {saved ? t('dashboard.savings') : t('dashboard.extraCost')}
         </AppText>
-        <AppText variant="subtitle" color={saved ? 'primary' : 'warning'}>
+        <AppText variant="subtitle" color={saved ? 'success' : 'warning'}>
           {formatCurrency(Math.abs(comparison.savingsCents))}
         </AppText>
       </View>
