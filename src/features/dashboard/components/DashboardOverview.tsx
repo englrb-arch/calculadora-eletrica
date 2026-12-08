@@ -115,10 +115,18 @@ export function DashboardOverview({
   const autonomyThisMonth = computeAutonomy(autonomyInput, periodRange('month', today));
   const trend = computeAutonomyTrend(autonomyInput, today);
   const hasData = summary.rechargeCount > 0 || summary.totalCostCents > 0;
+  const usageRows = computeUsageBreakdown({ ...input, range });
+  const usageKm = (usage: 'city' | 'highway') =>
+    usageRows.find((row) => row.usage === usage)?.distanceKm ?? 0;
+  const drivenKm = {
+    distanceKm: summary.distanceKm,
+    cityKm: usageKm('city'),
+    highwayKm: usageKm('highway'),
+  };
   const savingsCents =
     reference.data && summary.distanceKm > 0
       ? compareWithCombustion({
-          distanceKm: summary.distanceKm,
+          ...drivenKm,
           electricCostCents: summary.energyCostCents,
           reference: reference.data,
         }).savingsCents
@@ -292,12 +300,12 @@ export function DashboardOverview({
           </StatList>
 
           <CombustionComparisonCard
-            distanceKm={summary.distanceKm}
+            {...drivenKm}
             electricCostCents={summary.energyCostCents}
             reference={reference.data}
             onConfigure={onOpenSettings}
           />
-          <UsageComparisonCard rows={computeUsageBreakdown({ ...input, range })} />
+          <UsageComparisonCard rows={usageRows} />
         </>
       )}
 

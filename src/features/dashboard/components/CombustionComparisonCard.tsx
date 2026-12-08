@@ -1,13 +1,20 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { formatCurrency } from '@/shared/lib/format';
+import { formatCurrency, formatNumber } from '@/shared/lib/format';
 import { AppText, Button, Card, spacing } from '@/shared/ui';
 
-import { compareWithCombustion, type CombustionReference } from '../domain/combustion';
+import {
+  compareWithCombustion,
+  efficiencyOf,
+  type CombustionReference,
+} from '../domain/combustion';
 
 export type CombustionComparisonCardProps = {
   distanceKm: number;
+  /** Distance driven in the city and on the highway, from the usage marked on recharges. */
+  cityKm?: number;
+  highwayKm?: number;
   electricCostCents: number;
   reference: CombustionReference | null;
   onConfigure: () => void;
@@ -15,6 +22,8 @@ export type CombustionComparisonCardProps = {
 
 export function CombustionComparisonCard({
   distanceKm,
+  cityKm = 0,
+  highwayKm = 0,
   electricCostCents,
   reference,
   onConfigure,
@@ -37,7 +46,14 @@ export function CombustionComparisonCard({
     );
   }
 
-  const comparison = compareWithCombustion({ distanceKm, electricCostCents, reference });
+  const comparison = compareWithCombustion({
+    distanceKm,
+    cityKm,
+    highwayKm,
+    electricCostCents,
+    reference,
+  });
+  const efficiency = efficiencyOf(reference);
   const saved = comparison.savingsCents >= 0;
 
   return (
@@ -69,6 +85,18 @@ export function CombustionComparisonCard({
           {formatCurrency(Math.abs(comparison.savingsCents))}
         </AppText>
       </View>
+      {reference.kmPerLiterCity !== undefined && (
+        <AppText variant="caption" color="textMuted">
+          {t('dashboard.comparisonBasis', {
+            city: formatNumber(efficiency.cityKmPerLiter, 1),
+            highway: formatNumber(efficiency.highwayKmPerLiter, 1),
+            mixed: formatNumber(efficiency.mixedKmPerLiter, 1),
+            cityKm: formatNumber(cityKm),
+            highwayKm: formatNumber(highwayKm),
+            otherKm: formatNumber(Math.max(0, distanceKm - cityKm - highwayKm)),
+          })}
+        </AppText>
+      )}
       <AppText variant="caption" color="textMuted">
         {t('dashboard.comparisonNote')}
       </AppText>

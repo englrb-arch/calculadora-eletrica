@@ -21,10 +21,15 @@ describe('CombustionReferenceSettings', () => {
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText('Preço do combustível (R$/L)'), '6,29');
-    await user.type(screen.getByLabelText('Consumo do carro a combustão (km/L)'), '10,5');
+    await user.type(screen.getByLabelText('Consumo na cidade (km/L)'), '9,2');
+    await user.type(screen.getByLabelText('Consumo na estrada (km/L)'), '12,8');
     await user.press(screen.getByRole('button', { name: 'Salvar' }));
 
     expect(await screen.findByText('Comparação salva.')).toBeOnTheScreen();
-    expect(await repository.get()).toEqual({ fuelPriceCentsPerLiter: 629, kmPerLiter: 10.5 });
+    expect(await repository.get()).toEqual({
+      fuelPriceCentsPerLiter: 629,
+      kmPerLiter: 12.8,
+      kmPerLiterCity: 9.2,
+    });
   });
 });

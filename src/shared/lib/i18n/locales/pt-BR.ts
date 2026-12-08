@@ -136,6 +136,8 @@ export const ptBR = {
     savings: 'Você economizou',
     extraCost: 'Você gastou a mais',
     comparisonNote: 'Compara só energia com combustível, sem os outros gastos.',
+    comparisonBasis:
+      'A combustão: cidade {{city}} km/L ({{cityKm}} km) · estrada {{highway}} km/L ({{highwayKm}} km) · misto e sem marcação {{mixed}} km/L ({{otherKm}} km).',
     methodNote:
       'A energia de cada recarga é atribuída aos km rodados desde a anterior. Os números ficam mais precisos conforme você registra mais recargas.',
   },
@@ -228,8 +230,13 @@ export const ptBR = {
     intro: 'Usada no Painel para mostrar quanto você economiza.',
     fuelPrice: 'Preço do combustível (R$/L)',
     fuelPricePlaceholder: 'Ex.: 6,29',
-    kmPerLiter: 'Consumo do carro a combustão (km/L)',
-    kmPerLiterPlaceholder: 'Ex.: 10,5',
+    kmPerLiterCity: 'Consumo na cidade (km/L)',
+    kmPerLiterCityPlaceholder: 'Ex.: 9,2',
+    kmPerLiterCityHint: 'Opcional. Sem ele, a estrada vale para tudo.',
+    kmPerLiter: 'Consumo na estrada (km/L)',
+    kmPerLiterPlaceholder: 'Ex.: 12,8',
+    kmPerLiterHint:
+      'Cada km é comparado pelo uso marcado na recarga: cidade, estrada, ou a média das duas para misto e sem marcação.',
     saved: 'Comparação salva.',
     saveFailed: 'Não foi possível salvar. Tente novamente.',
   },

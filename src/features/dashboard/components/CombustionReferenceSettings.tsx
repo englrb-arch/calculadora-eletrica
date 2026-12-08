@@ -81,9 +81,18 @@ function CombustionReferenceForm({
       />
       <FormTextField
         control={control}
+        name="kmPerLiterCity"
+        label={t('combustionSettings.kmPerLiterCity')}
+        placeholder={t('combustionSettings.kmPerLiterCityPlaceholder')}
+        hint={t('combustionSettings.kmPerLiterCityHint')}
+        inputMode="decimal"
+      />
+      <FormTextField
+        control={control}
         name="kmPerLiter"
         label={t('combustionSettings.kmPerLiter')}
         placeholder={t('combustionSettings.kmPerLiterPlaceholder')}
+        hint={t('combustionSettings.kmPerLiterHint')}
         inputMode="decimal"
       />
       <Button

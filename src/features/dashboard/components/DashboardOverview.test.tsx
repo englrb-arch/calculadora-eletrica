@@ -273,6 +273,14 @@ describe('DashboardOverview', () => {
     ).toBeOnTheScreen();
   });
 
+  it('compares city and highway km with their own combustion efficiency', async () => {
+    await renderDashboard({
+      reference: { fuelPriceCentsPerLiter: 600, kmPerLiter: 15, kmPerLiterCity: 10 },
+    });
+
+    expect(await screen.findByText(/^A combustão: cidade 10,0 km\/L \(\d/)).toBeOnTheScreen();
+  });
+
   it('puts the add-recharge action on the dashboard', async () => {
     const handlers = await renderDashboard();
 
