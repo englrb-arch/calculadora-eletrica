@@ -29,8 +29,10 @@ test('a new user sets up the car, records costs and sees the cost per km', async
   // 300 km; R$ 27,00 of energy and R$ 100,00 of maintenance.
   await screen.tab(/Painel/).click();
   await expect(screen.text(/R\$\s0,42\/km/)).toBeVisible();
-  await expect(screen.text(/R\$\s0,09\/km/)).toBeVisible();
   await expect(screen.text('10,0 kWh/100km')).toBeVisible();
+  // The detailed figures open on demand.
+  await screen.button('Ver todos os números').click();
+  await expect(screen.text(/R\$\s0,09\/km/).first()).toBeVisible();
 
   // Data survives a reload.
   await page.reload();

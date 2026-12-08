@@ -1,24 +1,33 @@
 import type { TextStyle } from 'react-native';
 
-// Light theme. Text colors keep a contrast ratio of at least 4.5:1 against `background` and `surface`.
+// Light, iOS-like theme (grouped gray background, white cards). Text colors keep a contrast
+// ratio of at least 4.5:1 against `background` and `surface`.
 export const colors = {
-  background: '#f3f5f8',
+  background: '#f2f2f7',
   surface: '#ffffff',
-  border: '#e2e8f0',
+  /** Input outlines and separators that must stay visible. */
+  border: '#d8d8de',
   /** Hairline between rows inside a card. */
-  divider: '#eef2f6',
-  text: '#0f172a',
-  textMuted: '#475569',
-  primary: '#1d4ed8',
+  divider: '#ececf0',
+  /** Empty part of bars, rings and segmented controls. */
+  track: '#e6e6eb',
+  text: '#1c1c1e',
+  textMuted: '#636366',
+  primary: '#0062d1',
   /** Text and icons drawn on top of `primary`. */
   onPrimary: '#ffffff',
+  primarySoft: '#e3eefc',
   accent: '#0e7490',
-  success: '#047857',
-  warning: '#b45309',
-  danger: '#b91c1c',
+  accentSoft: '#dff1f5',
+  success: '#1a7f37',
+  successSoft: '#eaf6ee',
+  warning: '#a85400',
+  warningSoft: '#fcefe0',
+  danger: '#c0262d',
   /** Chart series, in fixed order; told apart by lightness as well as hue on `surface`. */
   series1: '#2563eb',
   series2: '#e76624',
+  series3: '#00a888',
 } as const;
 
 export const spacing = {
@@ -31,7 +40,7 @@ export const spacing = {
 
 export const radius = {
   sm: 8,
-  md: 14,
+  md: 12,
   lg: 16,
   pill: 999,
 } as const;

@@ -1,15 +1,25 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatCurrency, formatDate, formatNumber } from '@/shared/lib/format';
-import { AppText, Card, spacing } from '@/shared/ui';
+import { AppText, Card, colors, spacing } from '@/shared/ui';
 
-import type { Recharge } from '../domain/recharge';
+import type { ChargeLocation, Recharge } from '../domain/recharge';
 
 export type RechargeListItemProps = {
   recharge: Recharge;
   onPress: (id: string) => void;
 };
+
+const locationIcons: Record<ChargeLocation, ComponentProps<typeof MaterialCommunityIcons>['name']> =
+  {
+    home: 'home-lightning-bolt-outline',
+    public: 'ev-station',
+    work: 'office-building-outline',
+    free: 'gift-outline',
+  };
 
 export function RechargeListItem({ recharge, onPress }: RechargeListItemProps) {
   const { t } = useTranslation();
@@ -38,34 +48,122 @@ export function RechargeListItem({ recharge, onPress }: RechargeListItemProps) {
       accessibilityLabel={[date, location, energy, cost, odometer].join(', ')}
       onPress={() => onPress(recharge.id)}
       style={({ pressed }) => pressed && styles.pressed}>
-      <Card>
-        <View style={styles.row}>
-          <AppText variant="subtitle">{date}</AppText>
-          <AppText variant="subtitle" color={isFree ? 'primary' : 'text'}>
-            {cost}
-          </AppText>
+      <Card style={styles.card}>
+        <View style={styles.main}>
+          <View style={styles.icon}>
+            <MaterialCommunityIcons
+              name={locationIcons[recharge.location]}
+              size={22}
+              color={colors.primary}
+            />
+          </View>
+          <View style={styles.texts}>
+            <View style={styles.row}>
+              <AppText variant="subtitle">{date}</AppText>
+              <AppText variant="subtitle" color={isFree ? 'success' : 'text'}>
+                {cost}
+              </AppText>
+            </View>
+            <View style={styles.row}>
+              <AppText color="textMuted" style={styles.shrink}>
+                {location} · {energy}
+              </AppText>
+              {pricePerKwh !== null && (
+                <AppText variant="caption" color="textMuted">
+                  {pricePerKwh}
+                </AppText>
+              )}
+            </View>
+            <AppText variant="caption" color="textMuted" style={styles.light}>
+              {odometer}
+            </AppText>
+          </View>
         </View>
-        <View style={styles.row}>
-          <AppText color="textMuted">
-            {location} · {energy}
-          </AppText>
-          {pricePerKwh !== null && <AppText color="textMuted">{pricePerKwh}</AppText>}
-        </View>
-        <AppText variant="caption" color="textMuted">
-          {odometer}
-        </AppText>
+        {recharge.startPercent !== undefined && recharge.endPercent !== undefined && (
+          <BatteryGain start={recharge.startPercent} end={recharge.endPercent} />
+        )}
       </Card>
     </Pressable>
   );
 }
 
+/** The battery level before and after, as a filled stretch of a 0–100% bar. */
+function BatteryGain({ start, end }: { start: number; end: number }) {
+  return (
+    <View style={styles.battery} importantForAccessibility="no-hide-descendants">
+      <AppText variant="caption" color="textMuted" style={styles.percent}>
+        {`${start}%`}
+      </AppText>
+      <View style={styles.track}>
+        <View style={[styles.before, { width: `${start}%` }]} />
+        <View style={[styles.gain, { width: `${end - start}%` }]} />
+      </View>
+      <AppText variant="caption" style={styles.percent}>
+        {`${end}%`}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  card: {
+    gap: spacing.sm,
+  },
+  main: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  icon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
+  },
+  texts: {
+    flex: 1,
+    gap: 2,
+  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'baseline',
     gap: spacing.sm,
   },
+  shrink: {
+    flexShrink: 1,
+  },
+  light: {
+    fontWeight: '400',
+  },
+  battery: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingLeft: 40 + spacing.md,
+  },
+  percent: {
+    width: 36,
+    textAlign: 'center',
+  },
+  track: {
+    flex: 1,
+    flexDirection: 'row',
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.track,
+    overflow: 'hidden',
+  },
+  before: {
+    height: 8,
+    backgroundColor: colors.border,
+  },
+  gain: {
+    height: 8,
+    backgroundColor: colors.success,
+  },
   pressed: {
-    opacity: 0.8,
+    opacity: 0.7,
   },
 });

@@ -104,6 +104,13 @@ async function renderDashboard({
   return handlers;
 }
 
+/** The detailed figures sit behind "Ver todos os números". */
+async function openDetails() {
+  await userEvent
+    .setup()
+    .press(await screen.findByRole('button', { name: 'Ver todos os números' }));
+}
+
 // Intl separates "R$" from the amount with a non-breaking space.
 const money = (text: string) => new RegExp(text.replace('$', '\\$').replace(' ', '\\s'));
 
@@ -129,6 +136,13 @@ describe('DashboardOverview', () => {
 
     // 500 km, 60 kWh, R$ 54,00 of energy and R$ 50,00 of other expenses.
     expect(await screen.findByLabelText(money('Custo total por km, R$ 0,21/km'))).toBeOnTheScreen();
+    // Key figures at a glance.
+    expect(screen.getByLabelText('Rodados, 500 km, 17,9 km/dia')).toBeOnTheScreen();
+    expect(screen.getByLabelText(money('Gasto, R$ 104,00, 2 recargas'))).toBeOnTheScreen();
+    expect(screen.getByLabelText('Consumo, 12,0 kWh/100km')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Autonomia, 365 km, com 100%')).toBeOnTheScreen();
+
+    await openDetails();
     expect(screen.getByLabelText(money('Energia por km, R$ 0,11/km'))).toBeOnTheScreen();
     expect(
       screen.getByLabelText(/^Consumo médio, 12,0 kWh\/100km, Pelas recargas/),
@@ -157,6 +171,7 @@ describe('DashboardOverview', () => {
     expect(
       screen.getByLabelText(/Estrada: 12,0 kWh\/100km, R\$\s0,11 por km, 300 km/),
     ).toBeOnTheScreen();
+    await openDetails();
     expect(
       screen.getByLabelText(/Consumo médio, 12,0 kWh\/100km, Painel do carro: 11,0/),
     ).toBeOnTheScreen();
@@ -193,6 +208,7 @@ describe('DashboardOverview', () => {
 
   it('shows per-day, monthly and full-charge figures for everything recorded', async () => {
     await renderDashboard();
+    await openDetails();
 
     // 500 km and R$ 104,00 over the 28 days since 10/11/2026.
     expect(
@@ -214,6 +230,7 @@ describe('DashboardOverview', () => {
 
   it('recalculates for the period chosen', async () => {
     await renderDashboard();
+    await openDetails();
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('radio', { name: '7 dias' }));
@@ -228,6 +245,7 @@ describe('DashboardOverview', () => {
 
   it('estimates the autonomy on a full battery', async () => {
     await renderDashboard();
+    await openDetails();
 
     // 60 kWh paid − 10% lost = 54 kWh out of the battery over 500 km: 10,8 kWh/100 km.
     expect(
@@ -255,7 +273,7 @@ describe('DashboardOverview', () => {
 
     await userEvent
       .setup()
-      .press(await screen.findByRole('button', { name: 'Configurar comparação' }));
+      .press(await screen.findByRole('button', { name: 'Compare com um carro a combustão' }));
 
     expect(handlers.onOpenSettings).toHaveBeenCalled();
   });
@@ -264,19 +282,21 @@ describe('DashboardOverview', () => {
     await renderDashboard({ reference: { fuelPriceCentsPerLiter: 629, kmPerLiter: 10 } });
 
     // 500 km at R$ 6,29/L and 10 km/L = R$ 314,50; energy cost R$ 54,00.
-    expect(await screen.findByText(money('R$ 314,50'))).toBeOnTheScreen();
+    // The headline shows the savings and its share: 260,50 ÷ 314,50 = 83%.
+    expect(await screen.findByLabelText(money('Economizou R$ 260,50'))).toBeOnTheScreen();
+    expect(screen.getByLabelText('83% mais barato')).toBeOnTheScreen();
+    expect(screen.getByLabelText(money('Combustão, R$ 0,63/km'))).toBeOnTheScreen();
+
+    await openDetails();
+    expect(screen.getByText(money('R$ 314,50'))).toBeOnTheScreen();
     expect(screen.getByText('Você economizou')).toBeOnTheScreen();
-    expect(screen.getAllByText(money('R$ 260,50'))).toHaveLength(2);
-    // The headline repeats the savings under the cost per km.
-    expect(
-      screen.getByText(/^Você economizou R\$\s260,50 em relação à combustão$/),
-    ).toBeOnTheScreen();
   });
 
   it('compares city and highway km with their own combustion efficiency', async () => {
     await renderDashboard({
       reference: { fuelPriceCentsPerLiter: 600, kmPerLiter: 15, kmPerLiterCity: 10 },
     });
+    await openDetails();
 
     expect(await screen.findByText(/^A combustão: cidade 10,0 km\/L \(\d/)).toBeOnTheScreen();
   });

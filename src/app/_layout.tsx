@@ -50,7 +50,7 @@ export default function RootLayout() {
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.text,
-          headerTitleStyle: { fontSize: 20, fontWeight: '800' },
+          headerTitleStyle: { fontSize: 28, fontWeight: '800' },
           headerShadowVisible: false,
           tabBarStyle: {
             backgroundColor: colors.surface,

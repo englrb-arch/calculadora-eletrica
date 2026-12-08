@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
 
 import {
   chargeLocations,
@@ -9,7 +8,7 @@ import {
   type LossMeasurement,
 } from '@/features/recharges';
 import { formatCurrency, formatNumber } from '@/shared/lib/format';
-import { AppText, Card, colors, spacing } from '@/shared/ui';
+import { AppText, BarCompare, Card, colors, Disclosure } from '@/shared/ui';
 
 export type ChargingLossCardProps = {
   report: ChargingLossReport;
@@ -44,75 +43,38 @@ export function ChargingLossCard({ report }: ChargingLossCardProps) {
         </AppText>
       ) : (
         <>
-          <View
-            style={[styles.row, styles.headerRow]}
-            importantForAccessibility="no-hide-descendants">
-            <AppText variant="caption" color="textMuted" style={styles.label}>
-              {t('dashboard.lossColumns.location')}
-            </AppText>
-            <AppText variant="caption" color="textMuted" style={styles.value}>
-              {t('dashboard.lossColumns.loss')}
-            </AppText>
-            <AppText variant="caption" color="textMuted" style={styles.value}>
-              {t('dashboard.lossColumns.samples')}
-            </AppText>
-            <AppText variant="caption" color="textMuted" style={styles.value}>
-              {t('dashboard.lossColumns.lostCost')}
-            </AppText>
-          </View>
-          {rows.map(({ key, label, measurement }) => {
-            const loss = `${formatNumber(measurement.lossPercent, 1)}%`;
-            const lostCost = formatCurrency(measurement.lostCostCents);
-            return (
-              <View
-                key={key}
-                accessible
-                accessibilityLabel={t('dashboard.lossRow', {
+          <BarCompare
+            rows={rows.map(({ key, label, measurement }) => {
+              const loss = `${formatNumber(measurement.lossPercent, 1)}%`;
+              const lostCost = formatCurrency(measurement.lostCostCents);
+              return {
+                key,
+                label,
+                value: Math.max(0, measurement.lossPercent),
+                valueLabel: loss,
+                color: isPlausible(measurement) ? colors.series1 : colors.warning,
+                detail: t('dashboard.lossDetail', { count: measurement.samples, cost: lostCost }),
+                accessibilityLabel: t('dashboard.lossRow', {
                   location: label,
                   loss,
                   count: measurement.samples,
                   cost: lostCost,
-                })}
-                style={styles.row}>
-                <AppText style={styles.label}>{label}</AppText>
-                <AppText style={styles.value} color={isPlausible(measurement) ? 'text' : 'warning'}>
-                  {loss}
-                </AppText>
-                <AppText style={styles.value}>{measurement.samples}</AppText>
-                <AppText style={styles.value}>{lostCost}</AppText>
-              </View>
-            );
-          })}
+                }),
+              };
+            })}
+          />
           {anyImplausible && (
             <AppText variant="caption" color="warning">
               {t('dashboard.lossImplausible')}
             </AppText>
           )}
-          <AppText variant="caption" color="textMuted">
-            {t('dashboard.lossNote', { min: minPercentGainForLoss })}
-          </AppText>
+          <Disclosure label={t('dashboard.howCalculated')}>
+            <AppText variant="caption" color="textMuted">
+              {t('dashboard.lossNote', { min: minPercentGainForLoss })}
+            </AppText>
+          </Disclosure>
         </>
       )}
     </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  headerRow: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  label: {
-    flex: 1.2,
-  },
-  value: {
-    flex: 1,
-    textAlign: 'right',
-  },
-});

@@ -11,14 +11,15 @@ import {
   AppText,
   Button,
   Card,
-  ChoiceChips,
+  Disclosure,
   EmptyState,
   ErrorState,
+  IconTile,
   LoadingState,
   spacing,
   StatList,
   StatRow,
-  StatTile,
+  SegmentedControl,
   type ChoiceOption,
 } from '@/shared/ui';
 
@@ -41,6 +42,7 @@ import { periodRange, periods, type Period } from '../domain/periods';
 import { useCombustionReference } from '../hooks/useCombustionReference';
 import { AutonomyByMonthCard } from './AutonomyByMonthCard';
 import { ChargingLossCard } from './ChargingLossCard';
+import { CostHeroCard } from './CostHeroCard';
 import { CombustionComparisonCard } from './CombustionComparisonCard';
 import { MonthlyCostChart } from './MonthlyCostChart';
 import { UsageComparisonCard } from './UsageComparisonCard';
@@ -123,15 +125,6 @@ export function DashboardOverview({
     cityKm: usageKm('city'),
     highwayKm: usageKm('highway'),
   };
-  const savingsCents =
-    reference.data && summary.distanceKm > 0
-      ? compareWithCombustion({
-          ...drivenKm,
-          electricCostCents: summary.energyCostCents,
-          reference: reference.data,
-        }).savingsCents
-      : null;
-
   const periodOptions: ChoiceOption<Period>[] = periods.map((value) => ({
     value,
     label: t(`dashboard.periods.${value}`),
@@ -144,9 +137,20 @@ export function DashboardOverview({
   const km = (value: number | null | undefined) =>
     value == null ? notAvailable : t('dashboard.km', { value: formatNumber(value) });
 
+  const comparison =
+    reference.data && summary.distanceKm > 0
+      ? compareWithCombustion({
+          ...drivenKm,
+          electricCostCents: summary.energyCostCents,
+          reference: reference.data,
+        })
+      : null;
+  const dash = (value: number | null | undefined, digits = 0) =>
+    value == null ? notAvailable : formatNumber(value, digits);
+
   return (
     <View style={styles.container}>
-      <ChoiceChips
+      <SegmentedControl
         label={t('dashboard.periodLabel')}
         options={periodOptions}
         value={period}
@@ -159,25 +163,77 @@ export function DashboardOverview({
         </Card>
       ) : (
         <>
-          <View>
-            <StatTile
-              hero
-              label={t('dashboard.totalCostPerKm')}
-              value={perKm(summary.totalCostPerKmCents)}
-              caption={
-                summary.distanceKm === 0
-                  ? t('dashboard.notEnoughData')
-                  : t('dashboard.totalCostPerKmCaption')
-              }
-            />
-            {savingsCents !== null && savingsCents > 0 && (
-              <AppText color="success" style={styles.savings}>
-                {t('dashboard.heroSavings', { value: formatCurrency(savingsCents) })}
-              </AppText>
-            )}
-          </View>
+          <CostHeroCard
+            label={t('dashboard.totalCostPerKm')}
+            costPerKmCents={summary.totalCostPerKmCents}
+            caption={
+              summary.distanceKm === 0
+                ? t('dashboard.notEnoughData')
+                : t('dashboard.totalCostPerKmCaption')
+            }
+            energyCostPerKmCents={summary.energyCostPerKmCents}
+            comparison={comparison}
+            onConfigureComparison={onOpenSettings}
+          />
           <Button label={t('dashboard.addRecharge')} onPress={onAddRecharge} />
 
+          <View style={styles.grid}>
+            <IconTile
+              icon="map-marker-distance"
+              tint="primary"
+              label={t('dashboard.kpi.distance')}
+              value={dash(summary.distanceKm)}
+              unit="km"
+              caption={
+                rates
+                  ? t('dashboard.kpi.perDay', { value: formatNumber(rates.kmPerDay, 1) })
+                  : undefined
+              }
+              style={styles.tile}
+            />
+            <IconTile
+              icon="cash"
+              tint="success"
+              label={t('dashboard.kpi.spent')}
+              value={formatCurrency(summary.totalCostCents)}
+              caption={t('dashboard.kpi.recharges', { count: summary.rechargeCount })}
+              style={styles.tile}
+            />
+            <IconTile
+              icon="lightning-bolt"
+              tint="warning"
+              label={t('dashboard.kpi.consumption')}
+              value={dash(summary.consumptionKwhPer100Km, 1)}
+              unit="kWh/100km"
+              style={styles.tile}
+            />
+            <IconTile
+              icon="battery-high"
+              tint="accent"
+              label={t('dashboard.kpi.autonomy')}
+              value={dash(autonomy?.autonomyKm)}
+              unit="km"
+              caption={t('dashboard.kpi.fullBattery')}
+              style={styles.tile}
+            />
+          </View>
+
+          <UsageComparisonCard rows={usageRows} />
+        </>
+      )}
+
+      <MonthlyCostChart months={computeMonthlyBreakdown(input)} />
+      <AutonomyByMonthCard
+        months={computeAutonomyByMonth(autonomyInput)}
+        trendPercent={trend?.changePercent ?? null}
+      />
+      <ChargingLossCard report={chargingLoss} />
+
+      {hasData && (
+        <Disclosure
+          variant="section"
+          label={t('dashboard.showDetails')}
+          openLabel={t('dashboard.hideDetails')}>
           <AppText variant="subtitle" accessibilityRole="header" style={styles.section}>
             {t('dashboard.summaryTitle')}
           </AppText>
@@ -305,17 +361,14 @@ export function DashboardOverview({
             reference={reference.data}
             onConfigure={onOpenSettings}
           />
-          <UsageComparisonCard rows={usageRows} />
-        </>
+        </Disclosure>
       )}
 
-      <AutonomyByMonthCard months={computeAutonomyByMonth(autonomyInput)} />
-      <ChargingLossCard report={chargingLoss} />
-      <MonthlyCostChart months={computeMonthlyBreakdown(input)} />
-
-      <AppText variant="caption" color="textMuted">
-        {t('dashboard.methodNote')}
-      </AppText>
+      <Disclosure label={t('dashboard.howCalculated')}>
+        <AppText variant="caption" color="textMuted">
+          {t('dashboard.methodNote')}
+        </AppText>
+      </Disclosure>
     </View>
   );
 }
@@ -324,8 +377,14 @@ const styles = StyleSheet.create({
   container: {
     gap: spacing.md,
   },
-  savings: {
-    fontWeight: '600',
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+  },
+  tile: {
+    flexBasis: '45%',
+    flexGrow: 1,
   },
   section: {
     marginTop: spacing.sm,

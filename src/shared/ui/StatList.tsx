@@ -50,8 +50,6 @@ export function StatList({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   list: {
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   divided: {

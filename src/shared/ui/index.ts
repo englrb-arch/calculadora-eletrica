@@ -1,11 +1,17 @@
 export { AppText, type AppTextProps } from './AppText';
 export { Button, type ButtonProps } from './Button';
+export { BarCompare, type BarCompareRow } from './charts/BarCompare';
 export { Card } from './Card';
+export { ColumnChart, type Column, type ColumnSegment } from './charts/ColumnChart';
+export { Ring, type RingProps } from './charts/Ring';
 export { ConfirmDeleteButton, type ConfirmDeleteButtonProps } from './ConfirmDeleteButton';
 export { ChoiceChips, type ChoiceChipsProps, type ChoiceOption } from './ChoiceChips';
+export { Disclosure, type DisclosureProps } from './Disclosure';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
+export { IconTile, type IconTileProps } from './IconTile';
 export { Screen } from './Screen';
 export { ScrollScreen } from './ScrollScreen';
+export { SegmentedControl, type SegmentedControlProps } from './SegmentedControl';
 export { ErrorState, LoadingState, type ErrorStateProps } from './ScreenStates';
 export { StatList, StatRow, type StatRowProps } from './StatList';
 export { StatTile, type StatTileProps } from './StatTile';

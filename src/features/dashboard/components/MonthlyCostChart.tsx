@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { formatCurrency, formatMonth, formatNumber } from '@/shared/lib/format';
-import { AppText, Card, colors, spacing } from '@/shared/ui';
+import { AppText, Card, ColumnChart, colors, spacing } from '@/shared/ui';
 
 import type { MonthlyTotals } from '../domain/metrics';
 
@@ -12,84 +12,58 @@ export type MonthlyCostChartProps = {
   maxMonths?: number;
 };
 
-const barHeight = 12;
-const segmentGap = 2;
-const endRadius = 4;
-
-/**
- * Stacked horizontal bars of energy and other expenses per month. Every figure is also written
- * as text, so the chart doubles as its own table for screen readers and color-blind users.
- */
+/** Stacked columns of energy and other expenses per month, each labelled with its total. */
 export function MonthlyCostChart({ months, maxMonths = 6 }: MonthlyCostChartProps) {
   const { t } = useTranslation();
   const shown = months.slice(-maxMonths);
-  const maxTotal = Math.max(...shown.map((month) => month.totalCostCents), 1);
+  if (shown.length === 0) return null;
+  const average = shown.reduce((sum, month) => sum + month.totalCostCents, 0) / shown.length;
 
   return (
     <Card>
-      <AppText variant="subtitle" accessibilityRole="header">
-        {t('dashboard.monthlyTitle')}
-      </AppText>
-      <AppText variant="caption" color="textMuted">
-        {t('dashboard.monthlySubtitle', { count: shown.length })}
-      </AppText>
-
+      <View style={styles.header}>
+        <AppText variant="subtitle" accessibilityRole="header">
+          {t('dashboard.monthlyTitle')}
+        </AppText>
+        <AppText variant="caption" color="textMuted">
+          {t('dashboard.monthlyAverageShort', { value: formatCurrency(average) })}
+        </AppText>
+      </View>
       <View style={styles.legend}>
         <LegendItem color={colors.series1} label={t('dashboard.legendEnergy')} />
         <LegendItem color={colors.series2} label={t('dashboard.legendOther')} />
       </View>
-
-      {shown.map((month) => {
-        const total = formatCurrency(month.totalCostCents);
-        const energyWidth = (month.energyCostCents / maxTotal) * 100;
-        const otherWidth = (month.otherExpensesCents / maxTotal) * 100;
-        const lastSegment = month.otherExpensesCents > 0 ? 'other' : 'energy';
-        return (
-          <View
-            key={month.month}
-            accessible
-            accessibilityLabel={t('dashboard.monthlyRow', {
-              month: formatMonth(month.month),
-              total,
-              energy: formatCurrency(month.energyCostCents),
-              other: formatCurrency(month.otherExpensesCents),
-              km: formatNumber(month.distanceKm),
-            })}
-            style={styles.row}>
-            <View style={styles.rowText}>
-              <AppText variant="caption">{formatMonth(month.month)}</AppText>
-              <AppText variant="caption" color="textMuted">
-                {t('dashboard.km', { value: formatNumber(month.distanceKm) })}
-              </AppText>
-              <AppText variant="caption" style={styles.total}>
-                {total}
-              </AppText>
-            </View>
-            <View style={styles.track}>
-              {month.energyCostCents > 0 && (
-                <View
-                  style={[
-                    styles.segment,
-                    { width: `${energyWidth}%`, backgroundColor: colors.series1 },
-                    lastSegment === 'energy' && styles.dataEnd,
-                  ]}
-                />
-              )}
-              {month.otherExpensesCents > 0 && (
-                <View
-                  style={[
-                    styles.segment,
-                    { width: `${otherWidth}%`, backgroundColor: colors.series2 },
-                    styles.dataEnd,
-                  ]}
-                />
-              )}
-            </View>
-          </View>
-        );
-      })}
+      <ColumnChart
+        columns={shown.map((month, index) => ({
+          key: month.month,
+          label: shortMonth(month.month),
+          valueLabel: compactMoney(month.totalCostCents),
+          highlight: index === shown.length - 1,
+          segments: [
+            { value: month.energyCostCents, color: colors.series1 },
+            { value: month.otherExpensesCents, color: colors.series2 },
+          ],
+          accessibilityLabel: t('dashboard.monthlyRow', {
+            month: formatMonth(month.month),
+            total: formatCurrency(month.totalCostCents),
+            energy: formatCurrency(month.energyCostCents),
+            other: formatCurrency(month.otherExpensesCents),
+            km: formatNumber(month.distanceKm),
+          }),
+        }))}
+      />
     </Card>
   );
+}
+
+/** "2026-11" → "nov". */
+export function shortMonth(month: string): string {
+  return formatMonth(month).split('/')[0] ?? month;
+}
+
+/** Whole reais, e.g. "R$ 89", to fit above a column. */
+function compactMoney(cents: number): string {
+  return `R$ ${formatNumber(Math.round(cents / 100))}`;
 }
 
 function LegendItem({ color, label }: { color: string; label: string }) {
@@ -102,6 +76,12 @@ function LegendItem({ color, label }: { color: string; label: string }) {
 }
 
 const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
   legend: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -113,32 +93,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   swatch: {
-    width: 12,
-    height: 12,
+    width: 10,
+    height: 10,
     borderRadius: 3,
-  },
-  row: {
-    gap: spacing.xs,
-    paddingVertical: spacing.xs,
-  },
-  rowText: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  total: {
-    marginLeft: 'auto',
-  },
-  track: {
-    flexDirection: 'row',
-    gap: segmentGap,
-    height: barHeight,
-  },
-  segment: {
-    height: barHeight,
-  },
-  // Rounded only at the end of the data, square at the baseline.
-  dataEnd: {
-    borderTopRightRadius: endRadius,
-    borderBottomRightRadius: endRadius,
   },
 });
