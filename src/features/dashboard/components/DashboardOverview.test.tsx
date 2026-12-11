@@ -283,7 +283,7 @@ describe('DashboardOverview', () => {
 
     // 500 km at R$ 6,29/L and 10 km/L = R$ 314,50; energy cost R$ 54,00.
     // The headline shows the savings and its share: 260,50 ÷ 314,50 = 83%.
-    expect(await screen.findByLabelText(money('Economizou R$ 260,50'))).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Economizou R\$\s260,50$/)).toBeOnTheScreen();
     expect(screen.getByLabelText('83% mais barato')).toBeOnTheScreen();
     expect(screen.getByLabelText(money('Combustão, R$ 0,63/km'))).toBeOnTheScreen();
 
@@ -299,6 +299,18 @@ describe('DashboardOverview', () => {
     await openDetails();
 
     expect(await screen.findByText(/^A combustão: cidade 10,0 km\/L \(\d/)).toBeOnTheScreen();
+  });
+
+  it('opens with the car, its last recharge and automatic observations', async () => {
+    await renderDashboard({ reference: { fuelPriceCentsPerLiter: 629, kmPerLiter: 10 } });
+
+    expect(await screen.findByRole('header', { name: 'Geely EX2' })).toBeOnTheScreen();
+    expect(
+      screen.getByText(/^Última recarga (hoje|ontem|há \d+ dias?) · Posto$/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(/^Economizou R\$\s[\d.,]+ nos últimos 30 dias, comparado à combustão$/),
+    ).toBeOnTheScreen();
   });
 
   it('puts the add-recharge action on the dashboard', async () => {

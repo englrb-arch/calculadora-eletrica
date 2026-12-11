@@ -38,6 +38,7 @@ import {
   computeUsageBreakdown,
 } from '../domain/metrics';
 import { compareWithCombustion } from '../domain/combustion';
+import { computeInsights } from '../domain/insights';
 import { periodRange, periods, type Period } from '../domain/periods';
 import { useCombustionReference } from '../hooks/useCombustionReference';
 import { AutonomyByMonthCard } from './AutonomyByMonthCard';
@@ -45,6 +46,7 @@ import { ChargingLossCard } from './ChargingLossCard';
 import { CostHeroCard } from './CostHeroCard';
 import { CombustionComparisonCard } from './CombustionComparisonCard';
 import { MonthlyCostChart } from './MonthlyCostChart';
+import { SummaryHeaderCard } from './SummaryHeaderCard';
 import { UsageComparisonCard } from './UsageComparisonCard';
 
 export type DashboardOverviewProps = {
@@ -148,8 +150,27 @@ export function DashboardOverview({
   const dash = (value: number | null | undefined, digits = 0) =>
     value == null ? notAvailable : formatNumber(value, digits);
 
+  const lastRecharge =
+    [...recharges.data].sort(
+      (a, b) => b.date.localeCompare(a.date) || b.odometerKm - a.odometerKm,
+    )[0] ?? null;
+  const insights = computeInsights({
+    initialOdometerKm: vehicle.data.initialOdometerKm,
+    recharges: recharges.data,
+    expenses: expenses.data,
+    reference: reference.data,
+    autonomyTrendPercent: trend?.changePercent ?? null,
+    today,
+  });
+
   return (
     <View style={styles.container}>
+      <SummaryHeaderCard
+        vehicleName={vehicle.data.name}
+        lastRecharge={lastRecharge}
+        insights={insights}
+        today={today}
+      />
       <SegmentedControl
         label={t('dashboard.periodLabel')}
         options={periodOptions}

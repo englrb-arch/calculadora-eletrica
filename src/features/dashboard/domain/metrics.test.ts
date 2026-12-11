@@ -24,6 +24,25 @@ describe('computeSummary', () => {
     });
   });
 
+  it('treats a first recharge at the initial odometer as the starting point', () => {
+    // Recharged at 1000 km (the initial odometer), then drove 300 km and recharged 30 kWh.
+    const summary = computeSummary({
+      initialOdometerKm,
+      recharges: [
+        { date: '2026-01-01', odometerKm: 1000, energyKwh: 20, costCents: 4000 },
+        { date: '2026-01-10', odometerKm: 1300, energyKwh: 30, costCents: 2700 },
+      ],
+      expenses: [],
+    });
+
+    // The first R$ 40,00 is money spent, but no recorded km used it.
+    expect(summary.energyCostCents).toBe(6700);
+    expect(summary.totalCostCents).toBe(6700);
+    expect(summary.energyCostPerKmCents).toBe(9);
+    expect(summary.totalCostPerKmCents).toBe(9);
+    expect(summary.consumptionKwhPer100Km).toBe(10);
+  });
+
   it('computes distance, consumption and cost per km from recharges and expenses', () => {
     const summary = computeSummary({
       initialOdometerKm,

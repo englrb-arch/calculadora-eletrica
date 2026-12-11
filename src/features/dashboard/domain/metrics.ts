@@ -54,7 +54,14 @@ export type MonthlyTotals = Totals & {
   month: string;
 };
 
-export type Segment = RechargeEntry & { distanceKm: number };
+export type Segment = RechargeEntry & {
+  distanceKm: number;
+  /**
+   * The first recharge made at the initial odometer: it refills energy used before tracking
+   * started, so it is a starting point only. Its cost counts as money spent, but not per km.
+   */
+  baseline: boolean;
+};
 
 /**
  * Pairs each recharge with the distance driven since the previous reading. This follows the
@@ -70,11 +77,11 @@ export function toSegments(
   );
 
   let previousKm = initialOdometerKm;
-  return sorted.map((recharge) => {
+  return sorted.map((recharge, index) => {
     // A backwards reading is a data-entry error; it must not produce negative distance.
     const distanceKm = Math.max(0, recharge.odometerKm - previousKm);
     previousKm = Math.max(previousKm, recharge.odometerKm);
-    return { ...recharge, distanceKm };
+    return { ...recharge, distanceKm, baseline: index === 0 && distanceKm === 0 };
   });
 }
 
@@ -120,15 +127,20 @@ export function computeSummary({
     .filter((expense) => inRange(expense.date, range))
     .forEach((expense) => addExpense(totals, expense));
 
+  // The baseline recharge is money spent, but no km were driven on it in the records.
+  const baseline = segments.filter((segment) => segment.baseline);
+  const baselineKwh = baseline.reduce((sum, segment) => sum + segment.energyKwh, 0);
+  const baselineCents = baseline.reduce((sum, segment) => sum + segment.costCents, 0);
+
   const paid = segments.filter((segment) => segment.location !== 'free');
   const paidKwh = paid.reduce((sum, segment) => sum + segment.energyKwh, 0);
   const paidCents = paid.reduce((sum, segment) => sum + segment.costCents, 0);
 
   return {
     ...totals,
-    consumptionKwhPer100Km: perKm(totals.energyKwh * 100, totals.distanceKm),
-    energyCostPerKmCents: perKm(totals.energyCostCents, totals.distanceKm),
-    totalCostPerKmCents: perKm(totals.totalCostCents, totals.distanceKm),
+    consumptionKwhPer100Km: perKm((totals.energyKwh - baselineKwh) * 100, totals.distanceKm),
+    energyCostPerKmCents: perKm(totals.energyCostCents - baselineCents, totals.distanceKm),
+    totalCostPerKmCents: perKm(totals.totalCostCents - baselineCents, totals.distanceKm),
     rechargeCount: segments.length,
     averagePricePerKwhCents: paidKwh > 0 ? paidCents / paidKwh : null,
   };
@@ -221,7 +233,7 @@ export function computeUsageBreakdown({
   return usageKinds.flatMap((usage) => {
     const totals = emptyTotals();
     segments
-      .filter((segment) => segment.usage === usage)
+      .filter((segment) => segment.usage === usage && !segment.baseline)
       .forEach((segment) => addSegment(totals, segment));
     if (totals.distanceKm === 0) return [];
     return [

@@ -137,6 +137,24 @@ export const ptBR = {
       perDay: '{{value}} km/dia',
       fullBattery: 'com 100%',
     },
+    header: {
+      lastRecharge: 'Última recarga {{when}} · {{location}}',
+      today: 'hoje',
+      yesterday: 'ontem',
+      daysAgo_one: 'há {{count}} dia',
+      daysAgo_other: 'há {{count}} dias',
+      battery: 'Bateria em {{percent}}% na última recarga',
+    },
+    insights: {
+      costLower: 'Km {{percent}}% mais barato nos últimos 30 dias ({{value}}/km de energia)',
+      costHigher: 'Km {{percent}}% mais caro nos últimos 30 dias ({{value}}/km de energia)',
+      costSame: 'Custo por km estável nos últimos 30 dias ({{value}}/km de energia)',
+      savings: 'Economizou {{value}} nos últimos 30 dias, comparado à combustão',
+      cheapest:
+        '{{cheapest}}: kWh {{percent}}% mais barato que {{pricier}} ({{cheapestPrice}} × {{pricierPrice}})',
+      autonomyUp: 'Autonomia subiu {{percent}}% nos últimos 90 dias',
+      autonomyDown: 'Autonomia caiu {{percent}}% nos últimos 90 dias',
+    },
     showDetails: 'Ver todos os números',
     hideDetails: 'Ocultar os números',
     usageNote: 'Considera só as recargas em que o uso foi marcado. Custo por km só de energia.',
@@ -166,7 +184,7 @@ export const ptBR = {
     comparisonBasis:
       'A combustão: cidade {{city}} km/L ({{cityKm}} km) · estrada {{highway}} km/L ({{highwayKm}} km) · misto e sem marcação {{mixed}} km/L ({{otherKm}} km).',
     methodNote:
-      'A energia de cada recarga é atribuída aos km rodados desde a anterior. Os números ficam mais precisos conforme você registra mais recargas.',
+      'A energia de cada recarga é atribuída aos km rodados desde a anterior. A primeira recarga feita no odômetro inicial é só o ponto de partida: o valor entra no gasto total, mas não no custo por km nem no consumo. Os números ficam mais precisos conforme você registra mais recargas.',
   },
   dataExport: {
     title: 'Exportar dados',
