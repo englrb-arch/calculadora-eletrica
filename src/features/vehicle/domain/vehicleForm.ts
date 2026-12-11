@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import { decimalField, integerField, requiredText } from '@/shared/lib/forms/fields';
+import {
+  decimalField,
+  integerField,
+  optionalDecimalField,
+  requiredText,
+} from '@/shared/lib/forms/fields';
 import { formatDecimalInput } from '@/shared/lib/forms/numberInput';
 
 import { chargingLossOf, vehicleSchema, type Vehicle } from './vehicle';
@@ -12,6 +17,10 @@ export const vehicleFormSchema = z.object({
   batteryCapacityKwh: decimalField({ max: 300 }),
   initialOdometerKm: integerField(),
   chargingLossPercent: integerField().pipe(z.number().max(50, { error: 'validation.tooLarge' })),
+  homePricePerKwh: optionalDecimalField({ max: 10 }).refine(
+    (value) => value === undefined || value > 0,
+    { message: 'validation.invalidNumber' },
+  ),
 });
 
 /** What the inputs hold (text). */
@@ -25,9 +34,19 @@ export function toVehicleFormInput(vehicle: Vehicle | null): VehicleFormInput {
     batteryCapacityKwh: vehicle ? formatDecimalInput(vehicle.batteryCapacityKwh) : '',
     initialOdometerKm: vehicle ? String(vehicle.initialOdometerKm) : '',
     chargingLossPercent: String(chargingLossOf(vehicle ?? {})),
+    homePricePerKwh:
+      vehicle?.homePriceCentsPerKwh === undefined
+        ? ''
+        : formatDecimalInput(Number((vehicle.homePriceCentsPerKwh / 100).toFixed(4))),
   };
 }
 
-export function toVehicle(values: VehicleFormValues, id: string): Vehicle {
-  return vehicleSchema.parse({ id, ...values });
+export function toVehicle({ homePricePerKwh, ...values }: VehicleFormValues, id: string): Vehicle {
+  return vehicleSchema.parse({
+    id,
+    ...values,
+    ...(homePricePerKwh !== undefined && {
+      homePriceCentsPerKwh: Number((homePricePerKwh * 100).toFixed(2)),
+    }),
+  });
 }

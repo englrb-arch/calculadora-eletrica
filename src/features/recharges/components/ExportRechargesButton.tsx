@@ -33,10 +33,13 @@ export function ExportRechargesButton() {
             panelConsumption: t('dataExport.rechargeHeaders.panelConsumption'),
             panelSpeed: t('dataExport.rechargeHeaders.panelSpeed'),
             panelAc: t('dataExport.rechargeHeaders.panelAc'),
+            chargerType: t('dataExport.rechargeHeaders.chargerType'),
+            duration: t('dataExport.rechargeHeaders.duration'),
           },
           locationLabel: (location) => t(`recharges.locations.${location}`),
           energySourceLabel: (source) => t(`dataExport.energySources.${source}`),
           usageLabel: (usage) => t(`recharges.usages.${usage}`),
+          chargerTypeLabel: (type) => t(`recharges.chargerTypes.${type}`),
         }),
       ),
   });

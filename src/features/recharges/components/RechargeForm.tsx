@@ -20,16 +20,20 @@ import {
   costModes,
   createRechargeFormSchema,
   energyModes,
+  formatUnitPrice,
   type BatteryInfo,
   type CostMode,
   type EnergyMode,
   type RechargeFormInput,
   type RechargeFormValues,
 } from '../domain/rechargeForm';
+import { chargerTypes, type ChargerType } from '../domain/session';
 import { rechargeUsages, suggestUsage, type RechargeUsage } from '../domain/usage';
 
 export type RechargeFormProps = {
   defaultValues: RechargeFormInput;
+  /** Price per kWh at home, from Settings; fills the cost when the location is home. */
+  homePriceCentsPerKwh?: number;
   /** The vehicle's battery, used to estimate kWh from the battery percentage. */
   battery: BatteryInfo;
   submitting: boolean;
@@ -40,6 +44,7 @@ export type RechargeFormProps = {
 
 export function RechargeForm({
   defaultValues,
+  homePriceCentsPerKwh,
   battery,
   submitting,
   onSubmit,
@@ -58,6 +63,23 @@ export function RechargeForm({
   const energyMode = useWatch({ control, name: 'energyMode' });
   const costMode = useWatch({ control, name: 'costMode' });
   const byBattery = energyMode === 'battery';
+
+  // The home tariff fills the price per kWh at home and leaves when another location is picked.
+  const tariff = homePriceCentsPerKwh === undefined ? null : formatUnitPrice(homePriceCentsPerKwh);
+  const cost = useWatch({ control, name: 'cost' });
+  const tariffApplied =
+    tariff !== null && location === 'home' && costMode === 'perKwh' && cost === tariff;
+  const previousLocation = useRef(location);
+  useEffect(() => {
+    if (tariff === null || previousLocation.current === location) return;
+    previousLocation.current = location;
+    if (location === 'home' && getValues('cost') === '') {
+      setValue('costMode', 'perKwh');
+      setValue('cost', tariff);
+    } else if (location !== 'home' && getValues('cost') === tariff) {
+      setValue('cost', '');
+    }
+  }, [location, tariff, getValues, setValue]);
 
   // Chargers that don't show kWh rarely show the total either: price per kWh is the natural input.
   useEffect(() => {
@@ -92,6 +114,10 @@ export function RechargeForm({
   const costModeOptions: ChoiceOption<CostMode>[] = costModes.map((value) => ({
     value,
     label: t(`recharges.costModes.${value}`),
+  }));
+  const chargerTypeOptions: ChoiceOption<ChargerType | ''>[] = chargerTypes.map((value) => ({
+    value,
+    label: t(`recharges.chargerTypes.${value}`),
   }));
 
   const submit = handleSubmit((values) => {
@@ -186,11 +212,35 @@ export function RechargeForm({
               name="cost"
               label={t('recharges.fields.costPerKwh')}
               placeholder={t('recharges.fields.costPerKwhPlaceholder')}
+              hint={tariffApplied ? t('recharges.fields.homeTariffApplied') : undefined}
               inputMode="decimal"
             />
           )}
         </>
       )}
+      <View style={styles.section}>
+        <AppText variant="subtitle" accessibilityRole="header">
+          {t('recharges.fields.sessionTitle')}
+        </AppText>
+        <AppText variant="caption" color="textMuted">
+          {t('recharges.fields.sessionIntro')}
+        </AppText>
+      </View>
+      <FormChoiceChips
+        control={control}
+        name="chargerType"
+        label={t('recharges.fields.chargerType')}
+        options={chargerTypeOptions}
+        clearTo=""
+      />
+      <FormTextField
+        control={control}
+        name="durationMinutes"
+        label={t('recharges.fields.duration')}
+        placeholder={t('recharges.fields.durationPlaceholder')}
+        hint={t('recharges.fields.durationHint')}
+        autoCapitalize="none"
+      />
       <FormTextField
         control={control}
         name="odometerKm"

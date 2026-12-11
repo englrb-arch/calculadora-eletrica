@@ -21,6 +21,7 @@ export const ptBR = {
   validation: {
     required: 'Campo obrigatório',
     invalidNumber: 'Digite um número, ex.: 39,4',
+    invalidDuration: 'Digite o tempo, ex.: 2h30 ou 45 min',
     invalidWholeNumber: 'Digite um número inteiro, ex.: 15200',
     mustBePositive: 'Deve ser maior que zero',
     tooLarge: 'Valor alto demais',
@@ -155,6 +156,14 @@ export const ptBR = {
       autonomyUp: 'Autonomia subiu {{percent}}% nos últimos 90 dias',
       autonomyDown: 'Autonomia caiu {{percent}}% nos últimos 90 dias',
     },
+    speed: {
+      title: 'Velocidade de recarga',
+      noTime: 'sem tempo',
+      price: '{{price}}/kWh',
+      sessions_one: '{{count}} recarga',
+      sessions_other: '{{count}} recargas',
+      premium: 'A rapidez do DC custou {{percent}}% a mais por kWh que o AC.',
+    },
     showDetails: 'Ver todos os números',
     hideDetails: 'Ocultar os números',
     usageNote: 'Considera só as recargas em que o uso foi marcado. Custo por km só de energia.',
@@ -210,6 +219,8 @@ export const ptBR = {
       panelConsumption: 'Consumo kWh/100km (painel do carro)',
       panelSpeed: 'Velocidade média km/h (painel do carro)',
       panelAc: 'Ar-condicionado % (painel do carro)',
+      chargerType: 'Tipo de carregador',
+      duration: 'Tempo de carga (min)',
     },
     energySources: {
       charger: 'Carregador',
@@ -310,6 +321,13 @@ export const ptBR = {
       costTotalPlaceholder: 'Ex.: 27,45',
       costPerKwh: 'Preço por kWh (R$)',
       costPerKwhPlaceholder: 'Ex.: 0,90',
+      homeTariffApplied: 'Tarifa de casa (Ajustes ▸ Seu veículo). Pode alterar.',
+      sessionTitle: 'Sessão de recarga',
+      sessionIntro: 'Opcional. Mostra a velocidade do carregador e quanto você paga pela rapidez.',
+      chargerType: 'Tipo de carregador',
+      duration: 'Tempo de carga',
+      durationPlaceholder: 'Ex.: 2h30 ou 45 min',
+      durationHint: 'Opcional.',
       odometer: 'Odômetro (km)',
       odometerPlaceholder: 'Ex.: 15200',
       startPercent: 'Bateria antes (%)',
@@ -366,7 +384,12 @@ export const ptBR = {
       belowPrevious: 'Uma recarga anterior já registrou {{limit}} km.',
       aboveNext: 'Uma recarga posterior registrou {{limit}} km.',
     },
+    chargerTypes: {
+      ac: 'AC (lento)',
+      dc: 'DC (rápido)',
+    },
     item: {
+      power: '{{kw}} kW',
       energy: '{{kwh}} kWh',
       energyEstimated: '≈ {{kwh}} kWh (pela %)',
       pricePerKwh: '{{price}}/kWh',
@@ -422,6 +445,10 @@ export const ptBR = {
     chargingLoss: 'Perda no carregamento (%)',
     chargingLossHint:
       'Parte da energia da tomada que se perde ao carregar. Usada para estimar os kWh quando a recarga é informada pela % da bateria.',
+    homePrice: 'Tarifa de casa (R$/kWh)',
+    homePricePlaceholder: 'Ex.: 0,95',
+    homePriceHint:
+      'Opcional. Valor do kWh na conta de luz, com impostos e bandeira. Preenche o custo das recargas em casa.',
     saved: 'Veículo salvo.',
     saveFailed: 'Não foi possível salvar. Tente novamente.',
     initialOdometerAboveRecharges:

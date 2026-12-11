@@ -87,7 +87,9 @@ export function RechargeEditor({ rechargeId, onDone }: RechargeEditorProps) {
           existing ?? null,
           todayIsoDate(),
           lastRecharge ? energyModeOf(lastRecharge) : undefined,
+          currentVehicle.homePriceCentsPerKwh,
         )}
+        homePriceCentsPerKwh={currentVehicle.homePriceCentsPerKwh}
         battery={{
           capacityKwh: currentVehicle.batteryCapacityKwh,
           chargingLossPercent: chargingLossOf(currentVehicle),

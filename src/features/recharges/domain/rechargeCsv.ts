@@ -2,6 +2,7 @@ import { formatDate } from '@/shared/lib/format';
 import { formatDecimalInput, formatMoneyInput } from '@/shared/lib/forms/numberInput';
 
 import type { ChargeLocation, EnergySource, Recharge } from './recharge';
+import type { ChargerType } from './session';
 import type { RechargeUsage } from './usage';
 import { sortNewestFirst } from './rechargeForm';
 
@@ -20,6 +21,8 @@ export type RechargeCsvHeaders = {
   panelConsumption: string;
   panelSpeed: string;
   panelAc: string;
+  chargerType: string;
+  duration: string;
 };
 
 /** Spreadsheet rows, oldest first, with numbers written as Brazilian spreadsheets read them. */
@@ -30,9 +33,11 @@ export function rechargesToCsvRows(
     locationLabel: (location: ChargeLocation) => string;
     energySourceLabel: (source: EnergySource) => string;
     usageLabel: (usage: RechargeUsage) => string;
+    chargerTypeLabel?: (type: ChargerType) => string;
   },
 ): string[][] {
   const { headers, locationLabel, energySourceLabel, usageLabel } = labels;
+  const chargerTypeLabel = labels.chargerTypeLabel ?? ((type: ChargerType) => type.toUpperCase());
   const optional = (value: number | undefined) =>
     value === undefined ? '' : formatDecimalInput(value);
   const rows = [...sortNewestFirst(recharges)]
@@ -52,6 +57,8 @@ export function rechargesToCsvRows(
       optional(recharge.panelConsumptionKwhPer100Km),
       optional(recharge.panelAverageSpeedKmh),
       optional(recharge.panelAcPercent),
+      recharge.chargerType ? chargerTypeLabel(recharge.chargerType) : '',
+      recharge.durationMinutes?.toString() ?? '',
     ]);
   return [
     [
@@ -69,6 +76,8 @@ export function rechargesToCsvRows(
       headers.panelConsumption,
       headers.panelSpeed,
       headers.panelAc,
+      headers.chargerType,
+      headers.duration,
     ],
     ...rows,
   ];

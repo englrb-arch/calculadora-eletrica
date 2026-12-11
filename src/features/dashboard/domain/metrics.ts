@@ -16,6 +16,9 @@ export type RechargeEntry = {
   /** The car's own trip screen since the previous recharge. */
   panelDistanceKm?: number;
   panelConsumptionKwhPer100Km?: number;
+  /** The charging session, when informed. */
+  chargerType?: 'ac' | 'dc';
+  durationMinutes?: number;
 };
 
 export type ExpenseEntry = {

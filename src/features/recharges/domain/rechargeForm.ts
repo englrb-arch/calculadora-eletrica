@@ -24,6 +24,7 @@ import {
   type ChargeLocation,
   type Recharge,
 } from './recharge';
+import { chargerTypes, formatDuration, parseDurationInput } from './session';
 import { rechargeUsages } from './usage';
 
 /** How the user informs the cost: the amount paid, or the price per kWh. */
@@ -72,6 +73,22 @@ export function createRechargeFormSchema(battery: BatteryInfo) {
       panelConsumptionKwhPer100Km: optionalDecimalField({ max: 100 }),
       panelAverageSpeedKmh: optionalDecimalField({ max: 200 }),
       panelAcPercent: optionalPercentField(),
+      chargerType: z
+        .union([z.literal(''), z.enum(chargerTypes)])
+        .transform((value) => value || undefined),
+      durationMinutes: z.string().transform((text, ctx) => {
+        if (text.trim() === '') return undefined;
+        const minutes = parseDurationInput(text);
+        if (minutes === null || minutes === 0) {
+          ctx.addIssue({ code: 'custom', message: 'validation.invalidDuration' });
+          return z.NEVER;
+        }
+        if (minutes > 4320) {
+          ctx.addIssue({ code: 'custom', message: 'validation.tooLarge' });
+          return z.NEVER;
+        }
+        return minutes;
+      }),
     })
     .transform(({ cost, costMode, energyMode, energyKwh, ...values }, ctx) => {
       let costCents = 0;
@@ -157,15 +174,18 @@ export function toRechargeFormInput(
   recharge: Recharge | null,
   today: string,
   lastEnergyMode: EnergyMode = 'charger',
+  homePriceCentsPerKwh?: number,
 ): RechargeFormInput {
   if (recharge === null) {
+    // With the home tariff known, a home recharge only needs the energy.
+    const tariff = homePriceCentsPerKwh === undefined ? '' : formatUnitPrice(homePriceCentsPerKwh);
     return {
       date: formatDate(today),
       location: 'home',
       energyMode: lastEnergyMode,
       energyKwh: '',
-      costMode: lastEnergyMode === 'battery' ? 'perKwh' : 'total',
-      cost: '',
+      costMode: tariff || lastEnergyMode === 'battery' ? 'perKwh' : 'total',
+      cost: tariff,
       odometerKm: '',
       startPercent: '',
       endPercent: '',
@@ -174,6 +194,8 @@ export function toRechargeFormInput(
       panelConsumptionKwhPer100Km: '',
       panelAverageSpeedKmh: '',
       panelAcPercent: '',
+      chargerType: '',
+      durationMinutes: '',
     };
   }
   const estimated = recharge.energySource === 'batteryEstimate';
@@ -192,7 +214,15 @@ export function toRechargeFormInput(
     panelConsumptionKwhPer100Km: optionalDecimalText(recharge.panelConsumptionKwhPer100Km),
     panelAverageSpeedKmh: optionalDecimalText(recharge.panelAverageSpeedKmh),
     panelAcPercent: recharge.panelAcPercent?.toString() ?? '',
+    chargerType: recharge.chargerType ?? '',
+    durationMinutes:
+      recharge.durationMinutes === undefined ? '' : formatDuration(recharge.durationMinutes),
   };
+}
+
+/** A price per kWh in cents as the per-kWh field shows it, e.g. 89.35 → "0,8935". */
+export function formatUnitPrice(centsPerKwh: number): string {
+  return formatDecimalInput(Number((centsPerKwh / 100).toFixed(4)));
 }
 
 function optionalDecimalText(value: number | undefined): string {

@@ -7,6 +7,7 @@ import { formatCurrency, formatDate, formatNumber } from '@/shared/lib/format';
 import { AppText, Card, colors, spacing } from '@/shared/ui';
 
 import type { ChargeLocation, Recharge } from '../domain/recharge';
+import { averagePowerKw, formatDuration } from '../domain/session';
 
 export type RechargeListItemProps = {
   recharge: Recharge;
@@ -41,6 +42,17 @@ export function RechargeListItem({ recharge, onPress }: RechargeListItemProps) {
     : t('recharges.item.pricePerKwh', {
         price: formatCurrency(Math.round(recharge.costCents / recharge.energyKwh)),
       });
+
+  const session = [
+    recharge.chargerType && t(`recharges.chargerTypes.${recharge.chargerType}`),
+    recharge.durationMinutes && formatDuration(recharge.durationMinutes),
+    recharge.durationMinutes &&
+      t('recharges.item.power', {
+        kw: formatNumber(averagePowerKw(recharge.energyKwh, recharge.durationMinutes), 1),
+      }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <Pressable
@@ -77,6 +89,11 @@ export function RechargeListItem({ recharge, onPress }: RechargeListItemProps) {
             <AppText variant="caption" color="textMuted" style={styles.light}>
               {odometer}
             </AppText>
+            {session !== '' && (
+              <AppText variant="caption" color="textMuted" style={styles.light}>
+                {session}
+              </AppText>
+            )}
           </View>
         </View>
         {recharge.startPercent !== undefined && recharge.endPercent !== undefined && (

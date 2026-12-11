@@ -7,6 +7,7 @@ describe('vehicleFormSchema', () => {
       batteryCapacityKwh: '39,4',
       initialOdometerKm: '15.200',
       chargingLossPercent: '12',
+      homePricePerKwh: '',
     });
 
     expect(result).toEqual({
@@ -23,6 +24,7 @@ describe('vehicleFormSchema', () => {
       batteryCapacityKwh: 'abc',
       initialOdometerKm: '15,5',
       chargingLossPercent: '10',
+      homePricePerKwh: '',
     });
 
     expect(result.success).toBe(false);
@@ -42,6 +44,7 @@ describe('vehicleFormSchema', () => {
       batteryCapacityKwh: '3940',
       initialOdometerKm: '0',
       chargingLossPercent: '10',
+      homePricePerKwh: '',
     });
 
     expect(result.error?.issues[0]?.message).toBe('validation.tooLarge');
@@ -53,6 +56,7 @@ describe('vehicleFormSchema', () => {
       batteryCapacityKwh: '39,4',
       initialOdometerKm: '0',
       chargingLossPercent: '60',
+      homePricePerKwh: '',
     });
 
     expect(result.error?.issues[0]?.message).toBe('validation.tooLarge');
@@ -66,6 +70,7 @@ describe('toVehicleFormInput', () => {
       batteryCapacityKwh: '',
       initialOdometerKm: '',
       chargingLossPercent: '10',
+      homePricePerKwh: '',
     });
   });
 
@@ -82,6 +87,7 @@ describe('toVehicleFormInput', () => {
       batteryCapacityKwh: '39,4',
       initialOdometerKm: '15200',
       chargingLossPercent: '10',
+      homePricePerKwh: '',
     });
   });
 });
@@ -94,6 +100,24 @@ describe('toVehicle', () => {
       initialOdometerKm: 15200,
       chargingLossPercent: 12,
     };
-    expect(toVehicle(values, 'v1')).toEqual({ id: 'v1', ...values });
+    expect(toVehicle({ ...values, homePricePerKwh: undefined }, 'v1')).toEqual({
+      id: 'v1',
+      ...values,
+    });
+  });
+
+  it('keeps the home tariff in cents per kWh', () => {
+    const vehicle = toVehicle(
+      {
+        name: 'EX2',
+        batteryCapacityKwh: 39.4,
+        initialOdometerKm: 0,
+        chargingLossPercent: 10,
+        homePricePerKwh: 0.8935,
+      },
+      'v1',
+    );
+    expect(vehicle.homePriceCentsPerKwh).toBe(89.35);
+    expect(toVehicleFormInput(vehicle).homePricePerKwh).toBe('0,8935');
   });
 });

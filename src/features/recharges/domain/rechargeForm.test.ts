@@ -26,6 +26,8 @@ const filled: RechargeFormInput = {
   panelConsumptionKwhPer100Km: '',
   panelAverageSpeedKmh: '',
   panelAcPercent: '',
+  chargerType: '',
+  durationMinutes: '',
 };
 
 function messagesOf(input: RechargeFormInput) {
@@ -224,6 +226,8 @@ describe('toRechargeFormInput', () => {
       panelConsumptionKwhPer100Km: '',
       panelAverageSpeedKmh: '',
       panelAcPercent: '',
+      chargerType: '',
+      durationMinutes: '',
     });
   });
 
@@ -250,6 +254,8 @@ describe('toRechargeFormInput', () => {
       panelConsumptionKwhPer100Km: '',
       panelAverageSpeedKmh: '',
       panelAcPercent: '',
+      chargerType: '',
+      durationMinutes: '',
     });
   });
 
@@ -313,5 +319,47 @@ describe('sortNewestFirst', () => {
       { id: 'c', date: '2026-01-10', odometerKm: 200 },
     ]);
     expect(sorted.map((item) => item.id)).toEqual(['b', 'c', 'a']);
+  });
+});
+
+describe('rechargeFormSchema, charging session', () => {
+  it('reads the charger type and the charging time', () => {
+    expect(
+      rechargeFormSchema.parse({ ...filled, chargerType: 'dc', durationMinutes: '1h05' }),
+    ).toMatchObject({ chargerType: 'dc', durationMinutes: 65 });
+  });
+
+  it('rejects a time it cannot read', () => {
+    expect(messagesOf({ ...filled, durationMinutes: '1,5' })).toEqual({
+      durationMinutes: 'validation.invalidDuration',
+    });
+  });
+});
+
+describe('toRechargeFormInput with the home tariff', () => {
+  it('starts a new recharge at home priced by the tariff', () => {
+    expect(toRechargeFormInput(null, '2026-12-11', 'charger', 89.35)).toMatchObject({
+      location: 'home',
+      costMode: 'perKwh',
+      cost: '0,8935',
+    });
+  });
+
+  it('shows the session of a saved recharge', () => {
+    const input = toRechargeFormInput(
+      {
+        id: 'r1',
+        vehicleId: 'v1',
+        date: '2026-12-01',
+        location: 'public',
+        energyKwh: 30,
+        costCents: 6000,
+        odometerKm: 1000,
+        chargerType: 'dc',
+        durationMinutes: 50,
+      },
+      '2026-12-11',
+    );
+    expect(input).toMatchObject({ chargerType: 'dc', durationMinutes: '50 min' });
   });
 });

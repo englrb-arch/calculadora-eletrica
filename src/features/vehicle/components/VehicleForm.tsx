@@ -85,6 +85,14 @@ export function VehicleForm({
         hint={t('vehicle.chargingLossHint')}
         inputMode="numeric"
       />
+      <FormTextField
+        control={control}
+        name="homePricePerKwh"
+        label={t('vehicle.homePrice')}
+        placeholder={t('vehicle.homePricePlaceholder')}
+        hint={t('vehicle.homePriceHint')}
+        inputMode="decimal"
+      />
       <Button label={t('common.save')} loading={submitting} onPress={() => void submit()} />
     </View>
   );

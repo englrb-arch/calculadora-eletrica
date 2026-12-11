@@ -38,10 +38,12 @@ import {
   computeUsageBreakdown,
 } from '../domain/metrics';
 import { compareWithCombustion } from '../domain/combustion';
+import { computeChargeSpeed } from '../domain/chargeSpeed';
 import { computeInsights } from '../domain/insights';
 import { periodRange, periods, type Period } from '../domain/periods';
 import { useCombustionReference } from '../hooks/useCombustionReference';
 import { AutonomyByMonthCard } from './AutonomyByMonthCard';
+import { ChargeSpeedCard } from './ChargeSpeedCard';
 import { ChargingLossCard } from './ChargingLossCard';
 import { CostHeroCard } from './CostHeroCard';
 import { CombustionComparisonCard } from './CombustionComparisonCard';
@@ -249,6 +251,7 @@ export function DashboardOverview({
         trendPercent={trend?.changePercent ?? null}
       />
       <ChargingLossCard report={chargingLoss} />
+      <ChargeSpeedCard speeds={computeChargeSpeed(recharges.data)} />
 
       {hasData && (
         <Disclosure

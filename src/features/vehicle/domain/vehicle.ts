@@ -8,6 +8,8 @@ export const vehicleSchema = z.object({
   initialOdometerKm: z.number().int().nonnegative(),
   /** Share of the outlet energy lost while charging; estimates kWh from battery %. */
   chargingLossPercent: z.number().int().min(0).max(50).optional(),
+  /** Price of a kWh at home (taxes included), in cents; fills the cost of home recharges. */
+  homePriceCentsPerKwh: z.number().positive().max(1000).optional(),
 });
 
 export type Vehicle = z.infer<typeof vehicleSchema>;

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { chargerTypes } from './session';
 import { rechargeUsages } from './usage';
 
 export const chargeLocations = ['home', 'public', 'work', 'free'] as const;
@@ -29,6 +30,9 @@ export const rechargeSchema = z
     panelConsumptionKwhPer100Km: z.number().nonnegative().max(100).optional(),
     panelAverageSpeedKmh: z.number().nonnegative().max(200).optional(),
     panelAcPercent: z.number().int().min(0).max(100).optional(),
+    // The charging session, when informed.
+    durationMinutes: z.number().int().positive().max(4320).optional(),
+    chargerType: z.enum(chargerTypes).optional(),
   })
   .refine((recharge) => recharge.location !== 'free' || recharge.costCents === 0, {
     path: ['costCents'],
