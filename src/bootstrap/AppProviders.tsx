@@ -16,6 +16,7 @@ import {
 } from '@/features/panelPhoto';
 import { createRechargeRepository, RechargeRepositoryProvider } from '@/features/recharges';
 import { createReminderRepository, ReminderRepositoryProvider } from '@/features/reminders';
+import { createOsmRouteService, RouteServiceProvider } from '@/features/routes';
 import { createVehicleRepository, VehicleRepositoryProvider } from '@/features/vehicle';
 import { env } from '@/shared/config/env';
 import { consoleLogger } from '@/shared/lib/logger';
@@ -37,6 +38,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     backupInfo: createBackupInfoRepository(asyncKeyValueStorage),
     reminders: createReminderRepository(asyncKeyValueStorage),
   }));
+  const [routeService] = useState(() => createOsmRouteService());
   const [panelReader] = useState(() =>
     env.EXPO_PUBLIC_PHOTO_READER_URL
       ? createHttpPanelReader(env.EXPO_PUBLIC_PHOTO_READER_URL)
@@ -53,7 +55,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
                 <PanelReaderProvider value={panelReader}>
                   <BackupInfoRepositoryProvider value={repositories.backupInfo}>
                     <ReminderRepositoryProvider value={repositories.reminders}>
-                      {children}
+                      <RouteServiceProvider value={routeService}>{children}</RouteServiceProvider>
                     </ReminderRepositoryProvider>
                   </BackupInfoRepositoryProvider>
                 </PanelReaderProvider>

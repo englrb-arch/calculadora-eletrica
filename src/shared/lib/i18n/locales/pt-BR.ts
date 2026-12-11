@@ -453,6 +453,31 @@ export const ptBR = {
       free: 'Grátis',
     },
   },
+  routes: {
+    destination: 'Para onde?',
+    destinationPlaceholder: 'Cidade ou endereço',
+    origin: 'Saindo de',
+    originHere: 'Minha localização',
+    originCity: 'Outra cidade',
+    originField: 'Cidade de partida',
+    originPlaceholder: 'Ex.: São Paulo',
+    search: 'Buscar',
+    notFound: 'Nada encontrado. Tente o nome da cidade e o estado, ex.: Campinas SP.',
+    change: 'Trocar {{label}}',
+    changeShort: 'Trocar',
+    calculating: 'Calculando a rota…',
+    result: '≈ {{km}} km até {{name}} · {{time}} de carro',
+    attribution: 'Mapas e rotas: © colaboradores do OpenStreetMap. Precisa de internet.',
+    errors: {
+      network: 'Sem conexão com o serviço de mapas. Confira a internet e tente de novo.',
+      no_route: 'Não achei um caminho de carro até lá.',
+      position_denied:
+        'Sem permissão de localização. Libere no navegador ou escolha "Outra cidade".',
+      position_unavailable:
+        'Não consegui sua localização agora. Tente de novo ou escolha "Outra cidade".',
+      position_unsupported: 'Este aparelho não informa a localização. Escolha "Outra cidade".',
+    },
+  },
   trip: {
     distance: 'Distância (km)',
     distancePlaceholder: 'Ex.: 180',

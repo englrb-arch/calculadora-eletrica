@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -28,7 +28,13 @@ import { useCombustionReference } from '../hooks/useCombustionReference';
 
 type Usage = 'highway' | 'city' | 'mixed';
 
-export function TripPlanner({ onSetupVehicle }: { onSetupVehicle: () => void }) {
+export type TripPlannerProps = {
+  onSetupVehicle: () => void;
+  /** Finds the distance by destination (e.g. a maps search); it calls `setDistanceKm`. */
+  renderRouteFinder?: (setDistanceKm: (km: number) => void) => ReactNode;
+};
+
+export function TripPlanner({ onSetupVehicle, renderRouteFinder }: TripPlannerProps) {
   const { t } = useTranslation();
   const vehicle = useVehicle();
   const recharges = useRecharges();
@@ -92,6 +98,7 @@ export function TripPlanner({ onSetupVehicle }: { onSetupVehicle: () => void }) 
   return (
     <View style={styles.container}>
       <Card>
+        {renderRouteFinder?.((km) => setDistance(String(Math.round(km))))}
         <TextField
           label={t('trip.distance')}
           placeholder={t('trip.distancePlaceholder')}
