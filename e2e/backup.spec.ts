@@ -1,4 +1,4 @@
-import { expect, onActiveScreen, registerVehicle, test } from './fixtures';
+import { expect, onActiveScreen, registerVehicle, test, saveNewRecharge } from './fixtures';
 
 test('data survives being wiped when restored from a backup file', async ({ page }, testInfo) => {
   const screen = onActiveScreen(page);
@@ -9,7 +9,7 @@ test('data survives being wiped when restored from a backup file', async ({ page
   await screen.field('Energia (kWh)').fill('30');
   await screen.field('Valor pago (R$)').fill('27');
   await screen.field('Odômetro (km)').fill('15300');
-  await screen.button('Salvar').click();
+  await saveNewRecharge(page);
   await expect(screen.button(/30,0 kWh/)).toBeVisible();
 
   // Back up.

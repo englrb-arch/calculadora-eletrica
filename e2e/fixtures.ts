@@ -25,4 +25,12 @@ export async function registerVehicle(page: Page) {
   await screen.text('Veículo salvo.').waitFor();
 }
 
+/** Saves a new recharge and leaves the reward screen that follows it. */
+export async function saveNewRecharge(page: Page) {
+  const screen = onActiveScreen(page);
+  await screen.button('Salvar').click();
+  await screen.text('Recarga salva!').waitFor();
+  await screen.button('Continuar').click();
+}
+
 export { expect, test } from '@playwright/test';

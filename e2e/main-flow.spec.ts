@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-import { expect, onActiveScreen, registerVehicle, test } from './fixtures';
+import { expect, onActiveScreen, registerVehicle, test, saveNewRecharge } from './fixtures';
 
 test('a new user sets up the car, records costs and sees the cost per km', async ({ page }) => {
   const screen = onActiveScreen(page);
@@ -17,7 +17,7 @@ test('a new user sets up the car, records costs and sees the cost per km', async
   await screen.field('Energia (kWh)').fill('30');
   await screen.field('Valor pago (R$)').fill('27');
   await screen.field('Odômetro (km)').fill('15300');
-  await screen.button('Salvar').click();
+  await saveNewRecharge(page);
   await expect(screen.button(/20\/11\/2026/)).toBeVisible();
 
   await screen.tab(/Gastos/).click();
@@ -50,7 +50,7 @@ test('recharges are exported as a CSV download', async ({ page }) => {
   await screen.field('Energia (kWh)').fill('30,5');
   await screen.field('Valor pago (R$)').fill('27,45');
   await screen.field('Odômetro (km)').fill('15300');
-  await screen.button('Salvar').click();
+  await saveNewRecharge(page);
   await expect(screen.button(/20\/11\/2026/)).toBeVisible();
 
   await screen.tab(/Ajustes/).click();
@@ -81,7 +81,7 @@ test('a recharge can be informed by battery percentage', async ({ page }) => {
   await expect(screen.text('39,4 kWh × (50% − 36%) = 5,5 kWh na bateria')).toBeVisible();
   await screen.field('Preço por kWh (R$)').fill('0,90');
   await screen.field('Odômetro (km)').fill('15300');
-  await screen.button('Salvar').click();
+  await saveNewRecharge(page);
 
   await expect(screen.button(/≈ 6,1 kWh \(pela %\)/)).toBeVisible();
 });
