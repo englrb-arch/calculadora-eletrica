@@ -2,6 +2,7 @@
 export { reminderSchema, type Reminder } from './domain/reminder';
 export { DueRemindersCard } from './components/DueRemindersCard';
 export { ReminderEditor } from './components/ReminderEditor';
+export { RemindersDashboard } from './components/RemindersDashboard';
 export { RemindersLink } from './components/RemindersLink';
 export { RemindersOverview } from './components/RemindersOverview';
 export { reminderKeys, useReminderStates, useReminders } from './hooks/useReminders';

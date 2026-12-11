@@ -506,6 +506,19 @@ export const ptBR = {
     linkDue_other: '{{count}} pedindo atenção',
     linkOk_one: '{{count}} lembrete, tudo em dia',
     linkOk_other: '{{count}} lembretes, tudo em dia',
+    service: {
+      title: 'Próxima {{name}}',
+      add: 'Cadastre a próxima revisão (tempo e km)',
+      byTime: 'Por tempo',
+      byKm: 'Por quilometragem',
+      daysLeft_one: 'Falta {{count}} dia',
+      daysLeft_other: 'Faltam {{count}} dias',
+      kmLeft: 'Faltam {{km}} km',
+      atKm: 'No km {{km}}',
+      pace_one: '≈ {{count}} dia no seu ritmo',
+      pace_other: '≈ {{count}} dias no seu ritmo',
+      first: 'vence primeiro',
+    },
     status: {
       overdue: 'Atrasado',
       soon: 'Em breve',
@@ -537,6 +550,12 @@ export const ptBR = {
       dueDatePlaceholder: 'DD/MM/AAAA',
       dueKm: 'No km',
       dueKmPlaceholder: 'Ex.: 20000',
+      daysLeft: 'Ou faltam (dias)',
+      daysLeftPlaceholder: 'Ex.: 214',
+      kmLeft: 'Ou faltam (km)',
+      kmLeftPlaceholder: 'Ex.: 12300',
+      leftHint:
+        'Copie do painel do carro: o app calcula a data e o km (seu carro está com {{km}} km).',
       repeatTitle: 'Repetir',
       repeatIntro:
         'Ao marcar como feito, o próximo é criado a partir de hoje e do km atual. Deixe vazio para não repetir.',

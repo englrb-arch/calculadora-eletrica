@@ -7,13 +7,20 @@ import { useCompleteReminder, useCurrentKm, useReminderStates } from '../hooks/u
 import { ReminderRow } from './ReminderRow';
 
 /** Reminders that are late or close, for the dashboard; nothing when all is fine. */
-export function DueRemindersCard({ onOpen }: { onOpen: () => void }) {
+export function DueRemindersCard({
+  onOpen,
+  excludeId,
+}: {
+  onOpen: () => void;
+  /** A reminder already shown elsewhere (e.g. the next service). */
+  excludeId?: string;
+}) {
   const { t } = useTranslation();
   const states = useReminderStates();
   const currentKm = useCurrentKm();
   const complete = useCompleteReminder();
   if (states === null || currentKm === null) return null;
-  const due = states.filter((state) => state.status !== 'ok');
+  const due = states.filter((state) => state.status !== 'ok' && state.reminder.id !== excludeId);
   if (due.length === 0) return null;
 
   return (

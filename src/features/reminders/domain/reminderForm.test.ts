@@ -43,6 +43,6 @@ describe('toReminder / toReminderFormInput', () => {
   });
 
   it('suggests a yearly service for a new reminder', () => {
-    expect(toReminderFormInput(null)).toMatchObject({ repeatMonths: '12', repeatKm: '10000' });
+    expect(toReminderFormInput(null)).toMatchObject({ repeatMonths: '12', repeatKm: '20000' });
   });
 });

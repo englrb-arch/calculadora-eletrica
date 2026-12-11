@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { useVehicle, VehicleRequiredState } from '@/features/vehicle';
+import { todayIsoDate } from '@/shared/lib/forms/dateInput';
 import { createId } from '@/shared/lib/id';
 import {
   AppText,
@@ -13,7 +14,12 @@ import {
 } from '@/shared/ui';
 
 import { toReminder, toReminderFormInput, type ReminderFormValues } from '../domain/reminderForm';
-import { useDeleteReminder, useReminders, useSaveReminder } from '../hooks/useReminders';
+import {
+  useCurrentKm,
+  useDeleteReminder,
+  useReminders,
+  useSaveReminder,
+} from '../hooks/useReminders';
 import { ReminderForm } from './ReminderForm';
 
 export type ReminderEditorProps = {
@@ -28,6 +34,7 @@ export function ReminderEditor({ reminderId, onDone }: ReminderEditorProps) {
   const reminders = useReminders();
   const save = useSaveReminder();
   const remove = useDeleteReminder();
+  const currentKm = useCurrentKm();
 
   if (vehicle.isPending || reminders.isPending) return <LoadingState />;
   if (vehicle.isError || reminders.isError) {
@@ -59,6 +66,8 @@ export function ReminderEditor({ reminderId, onDone }: ReminderEditorProps) {
     <View style={styles.container}>
       <ReminderForm
         defaultValues={toReminderFormInput(existing ?? null)}
+        today={todayIsoDate()}
+        currentKm={currentKm ?? vehicle.data.initialOdometerKm}
         submitting={save.isPending}
         onSubmit={handleSubmit}
       />

@@ -8,7 +8,7 @@ import { reminderKinds, reminderSchema, type Reminder, type ReminderKind } from 
 
 /** Usual intervals, suggested when a kind is picked. */
 export const suggestedRepeat: Record<ReminderKind, { months?: number; km?: number }> = {
-  service: { months: 12, km: 10_000 },
+  service: { months: 12, km: 20_000 },
   tires: { km: 10_000 },
   ipva: { months: 12 },
   insurance: { months: 12 },
