@@ -107,8 +107,9 @@ describe('BackupSettings', () => {
 
     expect(await screen.findByText('Backup de 01/12/2026')).toBeOnTheScreen();
     expect(screen.getByText('EX2 do backup · 2 recargas · 0 gastos')).toBeOnTheScreen();
+    // The current counts load on their own; wait for them.
     expect(
-      screen.getByText(/substitui todos os dados atuais deste aparelho \(1 recargas/),
+      await screen.findByText(/substitui todos os dados atuais deste aparelho \(1 recargas/),
     ).toBeOnTheScreen();
     expect(await repositories.recharges.list()).toHaveLength(1);
 

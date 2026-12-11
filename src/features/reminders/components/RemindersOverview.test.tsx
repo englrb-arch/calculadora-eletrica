@@ -107,17 +107,42 @@ describe('RemindersDashboard', () => {
     ).toBeOnTheScreen();
   });
 
-  it('invites to register the service when there is none', async () => {
-    const onAdd = jest.fn();
-    const { wrapper } = await setup([]);
-    await render(<RemindersDashboard onOpen={jest.fn()} onAdd={onAdd} />, { wrapper });
+  it('creates the service right on the dashboard from the days the car shows', async () => {
+    const { repositories, wrapper } = await setup([]);
+    await render(<RemindersDashboard onOpen={jest.fn()} onAdd={jest.fn()} />, { wrapper });
+    const user = userEvent.setup();
 
-    await userEvent
-      .setup()
-      .press(
-        await screen.findByRole('button', { name: 'Cadastre a próxima revisão (tempo e km)' }),
-      );
-    expect(onAdd).toHaveBeenCalled();
+    await user.type(await screen.findByLabelText('Faltam (dias)'), '214');
+    await user.press(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByLabelText(/^Por tempo, Faltam 214 dias/)).toBeOnTheScreen();
+    expect(await repositories.reminders.list()).toEqual([
+      expect.objectContaining({
+        kind: 'service',
+        dueDate: addDaysIso(today, 214),
+        repeatMonths: 12,
+        repeatKm: 20_000,
+      }),
+    ]);
+  });
+
+  it('updates the service with the numbers the car shows now', async () => {
+    const service: Reminder = { id: 's', vehicleId: 'v1', kind: 'service', dueKm: 20_000 };
+    const { repositories, wrapper } = await setup([service]);
+    await render(<RemindersDashboard onOpen={jest.fn()} onAdd={jest.fn()} />, { wrapper });
+    const user = userEvent.setup();
+
+    await user.press(
+      await screen.findByRole('button', { name: 'Atualizar com o painel do carro' }),
+    );
+    await user.type(screen.getByLabelText('Faltam (dias)'), '200');
+    await user.type(screen.getByLabelText('Faltam (km)'), '9500');
+    await user.press(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByLabelText(/^Por tempo, Faltam 200 dias/)).toBeOnTheScreen();
+    expect(await repositories.reminders.list()).toEqual([
+      { ...service, dueDate: addDaysIso(today, 200), dueKm: 19_500 },
+    ]);
   });
 });
 

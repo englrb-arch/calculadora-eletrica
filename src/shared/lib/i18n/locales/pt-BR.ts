@@ -506,6 +506,16 @@ export const ptBR = {
     linkDue_other: '{{count}} pedindo atenção',
     linkOk_one: '{{count}} lembrete, tudo em dia',
     linkOk_other: '{{count}} lembretes, tudo em dia',
+    quick: {
+      newTitle: 'Próxima revisão',
+      newIntro:
+        'Digite o que o painel do carro mostra. Sugerimos repetir a cada 1 ano ou 20.000 km.',
+      days: 'Faltam (dias)',
+      km: 'Faltam (km)',
+      hint: 'Pode preencher só um. O km é somado ao atual do carro ({{km}} km).',
+      update: 'Atualizar com o painel do carro',
+      moreOptions: 'Mais opções (data, repetição, outros lembretes)',
+    },
     service: {
       title: 'Próxima {{name}}',
       add: 'Cadastre a próxima revisão (tempo e km)',
