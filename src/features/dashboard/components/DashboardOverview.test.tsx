@@ -313,6 +313,26 @@ describe('DashboardOverview', () => {
     ).toBeOnTheScreen();
   });
 
+  it('shows how much of the extra price of the car the savings paid back', async () => {
+    // R$ 260,50 saved (see above) of a R$ 1.000,00 difference: 26%.
+    await renderDashboard({
+      reference: { fuelPriceCentsPerLiter: 629, kmPerLiter: 10, carPriceDifferenceCents: 100_000 },
+    });
+
+    expect(
+      await screen.findByLabelText('26% da diferença de preço já recuperada'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(/^Economizou R\$\s260,50 de R\$\s1\.000,00$/)).toBeOnTheScreen();
+  });
+
+  it('explains how to estimate the battery health', async () => {
+    await renderDashboard();
+
+    expect(
+      await screen.findByText(/^Para estimar, informe em recargas seguidas/),
+    ).toBeOnTheScreen();
+  });
+
   it('puts the add-recharge action on the dashboard', async () => {
     const handlers = await renderDashboard();
 

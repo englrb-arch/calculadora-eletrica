@@ -38,16 +38,20 @@ import {
   computeUsageBreakdown,
 } from '../domain/metrics';
 import { compareWithCombustion } from '../domain/combustion';
+import { estimateBatteryHealth } from '../domain/batteryHealth';
 import { computeChargeSpeed } from '../domain/chargeSpeed';
 import { computeInsights } from '../domain/insights';
-import { periodRange, periods, type Period } from '../domain/periods';
+import { computePayback } from '../domain/payback';
+import { daysInclusive, periodRange, periods, type Period } from '../domain/periods';
 import { useCombustionReference } from '../hooks/useCombustionReference';
 import { AutonomyByMonthCard } from './AutonomyByMonthCard';
+import { BatteryHealthCard } from './BatteryHealthCard';
 import { ChargeSpeedCard } from './ChargeSpeedCard';
 import { ChargingLossCard } from './ChargingLossCard';
 import { CostHeroCard } from './CostHeroCard';
 import { CombustionComparisonCard } from './CombustionComparisonCard';
 import { MonthlyCostChart } from './MonthlyCostChart';
+import { PaybackCard } from './PaybackCard';
 import { SummaryHeaderCard } from './SummaryHeaderCard';
 import { UsageComparisonCard } from './UsageComparisonCard';
 
@@ -168,6 +172,27 @@ export function DashboardOverview({
     today,
   });
 
+  // The payback looks at everything recorded, whatever the period chosen.
+  const difference = reference.data?.carPriceDifferenceCents;
+  const allSummary = computeSummary(input);
+  const allUsage = computeUsageBreakdown(input);
+  const allKm = (kind: 'city' | 'highway') =>
+    allUsage.find((row) => row.usage === kind)?.distanceKm ?? 0;
+  const payback =
+    difference && reference.data && firstRecordDate && allSummary.distanceKm > 0
+      ? computePayback({
+          savedCents: compareWithCombustion({
+            distanceKm: allSummary.distanceKm,
+            cityKm: allKm('city'),
+            highwayKm: allKm('highway'),
+            electricCostCents: allSummary.energyCostCents,
+            reference: reference.data,
+          }).savingsCents,
+          differenceCents: difference,
+          days: daysInclusive(firstRecordDate, today),
+        })
+      : null;
+
   return (
     <View style={styles.container}>
       <SummaryHeaderCard
@@ -253,6 +278,11 @@ export function DashboardOverview({
       <AutonomyByMonthCard
         months={computeAutonomyByMonth(autonomyInput)}
         trendPercent={trend?.changePercent ?? null}
+      />
+      {payback && <PaybackCard payback={payback} />}
+      <BatteryHealthCard
+        health={estimateBatteryHealth(recharges.data, capacityKwh)}
+        nominalKwh={capacityKwh}
       />
       <ChargingLossCard report={chargingLoss} />
       <ChargeSpeedCard speeds={computeChargeSpeed(recharges.data)} />

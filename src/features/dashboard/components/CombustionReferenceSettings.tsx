@@ -95,6 +95,14 @@ function CombustionReferenceForm({
         hint={t('combustionSettings.kmPerLiterHint')}
         inputMode="decimal"
       />
+      <FormTextField
+        control={control}
+        name="carPriceDifference"
+        label={t('combustionSettings.carPriceDifference')}
+        placeholder={t('combustionSettings.carPriceDifferencePlaceholder')}
+        hint={t('combustionSettings.carPriceDifferenceHint')}
+        inputMode="decimal"
+      />
       <Button
         label={t('common.save')}
         loading={submitting}

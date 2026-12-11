@@ -122,6 +122,7 @@ export const ptBR = {
     monthlyAverageShort: 'média {{value}}',
     autonomyByMonthSubtitle: 'km com a bateria cheia (100%)',
     trendChip: '{{value}}% em 90 dias',
+    trendSteady: 'Estável em 90 dias',
     hero: {
       vsCombustion: 'Por km, comparado à combustão',
       electric: 'Elétrico (energia)',
@@ -158,6 +159,28 @@ export const ptBR = {
         '{{cheapest}}: kWh {{percent}}% mais barato que {{pricier}} ({{cheapestPrice}} × {{pricierPrice}})',
       autonomyUp: 'Autonomia subiu {{percent}}% nos últimos 90 dias',
       autonomyDown: 'Autonomia caiu {{percent}}% nos últimos 90 dias',
+    },
+    health: {
+      title: 'Saúde da bateria',
+      empty:
+        'Para estimar, informe em recargas seguidas a % depois da anterior e, nesta, a % antes e os km e consumo do painel (queda de pelo menos {{min}}%).',
+      ringLabel: 'Bateria com cerca de {{percent}}% da capacidade original',
+      capacity: '≈ {{value}} kWh utilizáveis de {{nominal}} kWh',
+      samples_one: 'Estimativa de {{count}} trecho. Varia uns 5% de trecho para trecho.',
+      samples_other:
+        'Média dos últimos trechos ({{count}} medidos). Varia uns 5% de trecho para trecho.',
+      note: 'Entre duas recargas, o painel diz quanta energia saiu da bateria (km × consumo) e a queda de % diz que parte da bateria foi isso. Energia ÷ parte = capacidade. Usa trechos com queda de pelo menos {{min}}% e não depende da perda no carregador.',
+    },
+    payback: {
+      title: 'Quando o elétrico se paga',
+      ringLabel: '{{percent}}% da diferença de preço já recuperada',
+      paidOff: 'Já se pagou!',
+      monthsLeft_one: 'Falta cerca de {{count}} mês',
+      monthsLeft_other: 'Faltam cerca de {{count}} meses',
+      unknown: 'Ainda sem economia para projetar',
+      saved: 'Economizou {{saved}} de {{difference}}',
+      pace: 'No ritmo de {{value}} por mês',
+      note: 'Soma só a economia de energia contra a combustão desde o primeiro registro e projeta no mesmo ritmo. Não conta manutenção, seguro ou revenda.',
     },
     speed: {
       title: 'Velocidade de recarga',
@@ -296,6 +319,10 @@ export const ptBR = {
     kmPerLiterPlaceholder: 'Ex.: 12,8',
     kmPerLiterHint:
       'Cada km é comparado pelo uso marcado na recarga: cidade, estrada, ou a média das duas para misto e sem marcação.',
+    carPriceDifference: 'Diferença de preço dos carros (R$)',
+    carPriceDifferencePlaceholder: 'Ex.: 15.000,00',
+    carPriceDifferenceHint:
+      'Opcional. Quanto o elétrico custou a mais que um carro a combustão equivalente. Mostra no Painel quando ele se paga.',
     saved: 'Comparação salva.',
     saveFailed: 'Não foi possível salvar. Tente novamente.',
   },

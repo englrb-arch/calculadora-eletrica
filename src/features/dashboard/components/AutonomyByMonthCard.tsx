@@ -56,7 +56,18 @@ export function AutonomyByMonthCard({
 /** Up is good for autonomy: green with an up arrow, orange with a down arrow. */
 function TrendChip({ percent }: { percent: number }) {
   const { t } = useTranslation();
-  const up = percent >= 0;
+  const rounded = Math.round(percent);
+  if (rounded === 0) {
+    return (
+      <View style={[styles.chip, { backgroundColor: colors.primarySoft }]}>
+        <MaterialCommunityIcons name="equal" size={14} color={colors.primary} />
+        <AppText variant="caption" color="primary">
+          {t('dashboard.trendSteady')}
+        </AppText>
+      </View>
+    );
+  }
+  const up = rounded > 0;
   const color = up ? colors.success : colors.warning;
   return (
     <View

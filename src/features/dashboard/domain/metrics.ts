@@ -16,6 +16,9 @@ export type RechargeEntry = {
   /** The car's own trip screen since the previous recharge. */
   panelDistanceKm?: number;
   panelConsumptionKwhPer100Km?: number;
+  /** Battery level before and after, when informed. */
+  startPercent?: number;
+  endPercent?: number;
   /** The charging session, when informed. */
   chargerType?: 'ac' | 'dc';
   durationMinutes?: number;

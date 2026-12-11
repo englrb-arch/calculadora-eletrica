@@ -10,6 +10,7 @@ describe('combustionReferenceFormSchema', () => {
         fuelPricePerLiter: '6,29',
         kmPerLiterCity: '',
         kmPerLiter: '10,5',
+        carPriceDifference: '',
       }),
     ).toEqual({ fuelPriceCentsPerLiter: 629, kmPerLiter: 10.5 });
   });
@@ -20,6 +21,7 @@ describe('combustionReferenceFormSchema', () => {
         fuelPricePerLiter: '6,29',
         kmPerLiterCity: '9,2',
         kmPerLiter: '12,8',
+        carPriceDifference: '',
       }),
     ).toEqual({ fuelPriceCentsPerLiter: 629, kmPerLiter: 12.8, kmPerLiterCity: 9.2 });
   });
@@ -29,6 +31,7 @@ describe('combustionReferenceFormSchema', () => {
       fuelPricePerLiter: '6,29',
       kmPerLiterCity: '0',
       kmPerLiter: '12,8',
+      carPriceDifference: '',
     });
     expect(result.error?.issues.map((issue) => issue.message)).toEqual([
       'validation.invalidNumber',
@@ -40,6 +43,7 @@ describe('combustionReferenceFormSchema', () => {
       fuelPricePerLiter: '',
       kmPerLiterCity: '',
       kmPerLiter: '',
+      carPriceDifference: '',
     });
     expect(result.error?.issues.map((issue) => issue.message)).toEqual([
       'validation.required',
@@ -54,19 +58,43 @@ describe('toCombustionReferenceFormInput', () => {
       fuelPricePerLiter: '',
       kmPerLiterCity: '',
       kmPerLiter: '',
+      carPriceDifference: '',
     });
   });
 
   it('fills the saved reference', () => {
     expect(
       toCombustionReferenceFormInput({ fuelPriceCentsPerLiter: 629, kmPerLiter: 10.5 }),
-    ).toEqual({ fuelPricePerLiter: '6,29', kmPerLiterCity: '', kmPerLiter: '10,5' });
+    ).toEqual({
+      fuelPricePerLiter: '6,29',
+      kmPerLiterCity: '',
+      kmPerLiter: '10,5',
+      carPriceDifference: '',
+    });
     expect(
       toCombustionReferenceFormInput({
         fuelPriceCentsPerLiter: 629,
         kmPerLiter: 12.8,
         kmPerLiterCity: 9.2,
       }),
-    ).toEqual({ fuelPricePerLiter: '6,29', kmPerLiterCity: '9,2', kmPerLiter: '12,8' });
+    ).toEqual({
+      fuelPricePerLiter: '6,29',
+      kmPerLiterCity: '9,2',
+      kmPerLiter: '12,8',
+      carPriceDifference: '',
+    });
+  });
+});
+
+describe('combustionReferenceFormSchema, payback', () => {
+  it('keeps the price difference of the cars in cents', () => {
+    expect(
+      combustionReferenceFormSchema.parse({
+        fuelPricePerLiter: '6,29',
+        kmPerLiterCity: '',
+        kmPerLiter: '12',
+        carPriceDifference: '15.000,00',
+      }),
+    ).toEqual({ fuelPriceCentsPerLiter: 629, kmPerLiter: 12, carPriceDifferenceCents: 1_500_000 });
   });
 });
