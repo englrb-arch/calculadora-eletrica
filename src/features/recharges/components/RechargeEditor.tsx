@@ -15,7 +15,7 @@ import {
 } from '@/shared/ui';
 
 import { measureChargingLoss } from '../domain/chargingLoss';
-import { validateOdometerReading } from '../domain/odometer';
+import { previousOdometerKm, validateOdometerReading } from '../domain/odometer';
 import {
   energyModeOf,
   sortNewestFirst,
@@ -62,6 +62,7 @@ export function RechargeEditor({ rechargeId, onDone }: RechargeEditorProps) {
   }
 
   const [lastRecharge] = sortNewestFirst(recharges.data);
+  const previousKm = previousOdometerKm(recharges.data, currentVehicle.initialOdometerKm, existing);
 
   const checkOdometer = (values: RechargeFormValues) => {
     const issue = validateOdometerReading(
@@ -88,7 +89,9 @@ export function RechargeEditor({ rechargeId, onDone }: RechargeEditorProps) {
           todayIsoDate(),
           lastRecharge ? energyModeOf(lastRecharge) : undefined,
           currentVehicle.homePriceCentsPerKwh,
+          previousKm,
         )}
+        previousOdometerKm={previousKm}
         homePriceCentsPerKwh={currentVehicle.homePriceCentsPerKwh}
         battery={{
           capacityKwh: currentVehicle.batteryCapacityKwh,

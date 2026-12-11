@@ -180,6 +180,8 @@ export function toRechargeFormInput(
   today: string,
   lastEnergyMode: EnergyMode = 'charger',
   homePriceCentsPerKwh?: number,
+  /** Starts a new recharge at the last known odometer, ready to be updated. */
+  lastOdometerKm?: number,
 ): RechargeFormInput {
   if (recharge === null) {
     // With the home tariff known, a home recharge only needs the energy.
@@ -191,7 +193,7 @@ export function toRechargeFormInput(
       energyKwh: '',
       costMode: tariff || lastEnergyMode === 'battery' ? 'perKwh' : 'total',
       cost: tariff,
-      odometerKm: '',
+      odometerKm: lastOdometerKm === undefined ? '' : String(lastOdometerKm),
       startPercent: '',
       endPercent: '',
       usage: '',

@@ -48,6 +48,7 @@ describe('RechargeEditor', () => {
     await user.type(screen.getByLabelText('Data'), '02122026');
     await user.type(screen.getByLabelText('Energia (kWh)'), '30,5');
     await user.type(screen.getByLabelText('Valor pago (R$)'), '27,45');
+    await user.clear(screen.getByLabelText('Odômetro (km)'));
     await user.type(screen.getByLabelText('Odômetro (km)'), '15.300');
     await user.press(screen.getByRole('button', { name: 'Salvar' }));
 
@@ -71,6 +72,7 @@ describe('RechargeEditor', () => {
     await user.type(screen.getByLabelText('Energia (kWh)'), '20');
     await user.press(screen.getByRole('radio', { name: 'Preço por kWh' }));
     await user.type(screen.getByLabelText('Preço por kWh (R$)'), '2,39');
+    await user.clear(screen.getByLabelText('Odômetro (km)'));
     await user.type(screen.getByLabelText('Odômetro (km)'), '15300');
     await user.press(screen.getByRole('radio', { name: 'Posto' }));
     await user.press(screen.getByRole('button', { name: 'Salvar' }));
@@ -85,6 +87,7 @@ describe('RechargeEditor', () => {
     await user.press(screen.getByRole('radio', { name: 'Grátis' }));
     expect(screen.queryByLabelText('Valor pago (R$)')).not.toBeOnTheScreen();
     await user.type(screen.getByLabelText('Energia (kWh)'), '10');
+    await user.clear(screen.getByLabelText('Odômetro (km)'));
     await user.type(screen.getByLabelText('Odômetro (km)'), '15300');
     await user.press(screen.getByRole('button', { name: 'Salvar' }));
 
@@ -106,6 +109,7 @@ describe('RechargeEditor', () => {
     expect(screen.getByText('≈ 6,1 kWh da tomada (perda estimada de 10%)')).toBeOnTheScreen();
 
     await user.type(screen.getByLabelText('Preço por kWh (R$)'), '0,90');
+    await user.clear(screen.getByLabelText('Odômetro (km)'));
     await user.type(screen.getByLabelText('Odômetro (km)'), '15300');
     await user.press(screen.getByRole('button', { name: 'Salvar' }));
 
@@ -169,6 +173,7 @@ describe('RechargeEditor', () => {
 
     await user.type(screen.getByLabelText('Energia (kWh)'), '30');
     await user.type(screen.getByLabelText('Valor pago (R$)'), '27');
+    await user.clear(screen.getByLabelText('Odômetro (km)'));
     await user.type(screen.getByLabelText('Odômetro (km)'), '15300');
     await user.type(screen.getByLabelText('Km rodados'), '199,0');
     await user.type(screen.getByLabelText('Consumo (kWh/100km)'), '13,5');
@@ -254,6 +259,7 @@ describe('RechargeEditor', () => {
     await user.type(screen.getByLabelText('Data'), '01122026');
     await user.type(screen.getByLabelText('Energia (kWh)'), '10');
     await user.type(screen.getByLabelText('Valor pago (R$)'), '9');
+    await user.clear(screen.getByLabelText('Odômetro (km)'));
     await user.type(screen.getByLabelText('Odômetro (km)'), '15100');
     await user.press(screen.getByRole('button', { name: 'Salvar' }));
 
@@ -297,5 +303,40 @@ describe('RechargeEditor', () => {
     await render(<RechargeEditor rechargeId="missing" onDone={jest.fn()} />, { wrapper });
 
     expect(await screen.findByText('Esta recarga não existe mais.')).toBeOnTheScreen();
+  });
+
+  it('starts at the last odometer and fills it from the km driven', async () => {
+    const { rechargeRepository, user } = await renderEditor({ recharges: [existing] });
+
+    const odometer = screen.getByLabelText('Odômetro (km)');
+    expect(odometer).toHaveDisplayValue('15200');
+    expect(screen.getByText(/^Mesmo odômetro da última recarga \(15\.200 km\)/)).toBeOnTheScreen();
+
+    await user.type(screen.getByLabelText('Rodei desde a última (km)'), '280');
+    expect(odometer).toHaveDisplayValue('15480');
+
+    await user.type(screen.getByLabelText('Energia (kWh)'), '30');
+    await user.type(screen.getByLabelText('Valor pago (R$)'), '27');
+    await user.press(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect((await rechargeRepository.list()).map((item) => item.odometerKm)).toContain(15480);
+  });
+
+  it('shows the km driven when the odometer is typed', async () => {
+    const { user } = await renderEditor({ recharges: [existing] });
+
+    await user.clear(screen.getByLabelText('Odômetro (km)'));
+    await user.type(screen.getByLabelText('Odômetro (km)'), '15350');
+
+    expect(screen.getByLabelText('Rodei desde a última (km)')).toHaveDisplayValue('150');
+  });
+
+  it('fills the odometer from the car panel km while it is still the last one', async () => {
+    const { user } = await renderEditor({ recharges: [existing] });
+
+    await user.type(screen.getByLabelText('Km rodados'), '312,4');
+
+    expect(screen.getByLabelText('Odômetro (km)')).toHaveDisplayValue('15512');
+    expect(screen.getByText(/^Calculado pelos km do painel/)).toBeOnTheScreen();
   });
 });

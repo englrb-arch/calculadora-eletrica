@@ -40,3 +40,24 @@ export function validateOdometerReading(
 
   return null;
 }
+
+/**
+ * The odometer reading right before a recharge: for a new one, the highest reading so far; for an
+ * existing one, the reading of the recharge just before it. The initial odometer when there's none.
+ */
+export function previousOdometerKm(
+  readings: readonly OdometerReading[],
+  initialOdometerKm: number,
+  current?: OdometerReading,
+): number {
+  if (!current) {
+    return readings.reduce((max, reading) => Math.max(max, reading.odometerKm), initialOdometerKm);
+  }
+  const before = readings.filter(
+    (reading) =>
+      reading.id !== current.id &&
+      (reading.date < current.date ||
+        (reading.date === current.date && reading.odometerKm < current.odometerKm)),
+  );
+  return before.reduce((max, reading) => Math.max(max, reading.odometerKm), initialOdometerKm);
+}

@@ -1,4 +1,4 @@
-import { validateOdometerReading } from './odometer';
+import { previousOdometerKm, validateOdometerReading } from './odometer';
 
 const initialOdometerKm = 1000;
 const existing = [
@@ -44,5 +44,22 @@ describe('validateOdometerReading', () => {
   it('ignores the reading being edited', () => {
     const reading = { id: 'b', date: '2026-01-20', odometerKm: 1800 };
     expect(validateOdometerReading(reading, existing, initialOdometerKm)).toBeNull();
+  });
+});
+
+describe('previousOdometerKm', () => {
+  const readings = [
+    { id: 'a', date: '2026-11-01', odometerKm: 1200 },
+    { id: 'b', date: '2026-11-10', odometerKm: 1500 },
+  ];
+
+  it('is the highest reading for a new recharge', () => {
+    expect(previousOdometerKm(readings, 1000)).toBe(1500);
+    expect(previousOdometerKm([], 1000)).toBe(1000);
+  });
+
+  it('is the reading just before an existing recharge', () => {
+    expect(previousOdometerKm(readings, 1000, readings[1])).toBe(1200);
+    expect(previousOdometerKm(readings, 1000, readings[0])).toBe(1000);
   });
 });

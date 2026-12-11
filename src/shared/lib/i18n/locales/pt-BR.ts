@@ -379,6 +379,13 @@ export const ptBR = {
       durationHint: 'Opcional.',
       odometer: 'Odômetro (km)',
       odometerPlaceholder: 'Ex.: 15200',
+      distanceSinceLast: 'Rodei desde a última (km)',
+      distanceSinceLastPlaceholder: 'Ex.: 280',
+      odometerHint:
+        'Última recarga: {{km}} km. Digite os km rodados ou o odômetro, um preenche o outro.',
+      odometerUnchanged:
+        'Mesmo odômetro da última recarga ({{km}} km), ou seja, 0 km rodados. Atualize se você rodou.',
+      odometerFromPanel: 'Calculado pelos km do painel: {{km}} km da última recarga + km rodados.',
       startPercent: 'Bateria antes (%)',
       endPercent: 'Bateria depois (%)',
       optional: 'Opcional',
