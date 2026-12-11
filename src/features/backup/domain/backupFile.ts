@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { combustionReferenceSchema } from '@/features/dashboard/model';
 import { expenseSchema } from '@/features/expenses/model';
 import { rechargeSchema } from '@/features/recharges/model';
+import { reminderSchema } from '@/features/reminders/model';
 import { vehicleSchema } from '@/features/vehicle/model';
 
 const appId = 'calculadora-eletrica';
@@ -14,6 +15,8 @@ const backupDataSchema = z.object({
   recharges: z.array(rechargeSchema),
   expenses: z.array(expenseSchema),
   combustionReference: combustionReferenceSchema.nullable(),
+  // Added later: backups made before reminders existed have none.
+  reminders: z.array(reminderSchema).default([]),
 });
 
 export type BackupData = z.infer<typeof backupDataSchema>;

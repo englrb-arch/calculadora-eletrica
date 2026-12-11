@@ -15,6 +15,7 @@ import {
   PanelReaderProvider,
 } from '@/features/panelPhoto';
 import { createRechargeRepository, RechargeRepositoryProvider } from '@/features/recharges';
+import { createReminderRepository, ReminderRepositoryProvider } from '@/features/reminders';
 import { createVehicleRepository, VehicleRepositoryProvider } from '@/features/vehicle';
 import { env } from '@/shared/config/env';
 import { consoleLogger } from '@/shared/lib/logger';
@@ -34,6 +35,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     combustionReference: createCombustionReferenceRepository(asyncKeyValueStorage),
     accessCode: createAccessCodeRepository(asyncKeyValueStorage),
     backupInfo: createBackupInfoRepository(asyncKeyValueStorage),
+    reminders: createReminderRepository(asyncKeyValueStorage),
   }));
   const [panelReader] = useState(() =>
     env.EXPO_PUBLIC_PHOTO_READER_URL
@@ -50,7 +52,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
               <AccessCodeRepositoryProvider value={repositories.accessCode}>
                 <PanelReaderProvider value={panelReader}>
                   <BackupInfoRepositoryProvider value={repositories.backupInfo}>
-                    {children}
+                    <ReminderRepositoryProvider value={repositories.reminders}>
+                      {children}
+                    </ReminderRepositoryProvider>
                   </BackupInfoRepositoryProvider>
                 </PanelReaderProvider>
               </AccessCodeRepositoryProvider>

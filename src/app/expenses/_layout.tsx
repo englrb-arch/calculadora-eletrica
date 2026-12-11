@@ -17,6 +17,9 @@ export default function ExpensesLayout() {
       <Stack.Screen name="index" options={{ title: t('tabs.expenses') }} />
       <Stack.Screen name="new" options={{ title: t('expenses.newTitle') }} />
       <Stack.Screen name="[id]" options={{ title: t('expenses.editTitle') }} />
+      <Stack.Screen name="reminders/index" options={{ title: t('reminders.title') }} />
+      <Stack.Screen name="reminders/new" options={{ title: t('reminders.newTitle') }} />
+      <Stack.Screen name="reminders/[id]" options={{ title: t('reminders.editTitle') }} />
     </Stack>
   );
 }

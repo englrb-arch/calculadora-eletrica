@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
 import { useVehicle, VehicleRequiredState } from '@/features/vehicle';
 import { Button, EmptyState, ErrorState, LoadingState, spacing } from '@/shared/ui';
@@ -12,10 +13,17 @@ export type ExpensesOverviewProps = {
   onAdd: () => void;
   onSelect: (id: string) => void;
   onSetupVehicle: () => void;
+  /** Shown above the list (e.g. a link to reminders). */
+  header?: ReactNode;
 };
 
 /** The expense history, or what to do first when there is none. */
-export function ExpensesOverview({ onAdd, onSelect, onSetupVehicle }: ExpensesOverviewProps) {
+export function ExpensesOverview({
+  onAdd,
+  onSelect,
+  onSetupVehicle,
+  header,
+}: ExpensesOverviewProps) {
   const { t } = useTranslation();
   const vehicle = useVehicle();
   const expenses = useExpenses();
@@ -35,11 +43,14 @@ export function ExpensesOverview({ onAdd, onSelect, onSetupVehicle }: ExpensesOv
   if (vehicle.data === null) return <VehicleRequiredState onSetupVehicle={onSetupVehicle} />;
   if (expenses.data.length === 0) {
     return (
-      <EmptyState
-        title={t('expenses.emptyTitle')}
-        message={t('expenses.emptyMessage')}
-        action={<Button label={t('expenses.addFirst')} onPress={onAdd} />}
-      />
+      <View style={styles.list}>
+        {header}
+        <EmptyState
+          title={t('expenses.emptyTitle')}
+          message={t('expenses.emptyMessage')}
+          action={<Button label={t('expenses.addFirst')} onPress={onAdd} />}
+        />
+      </View>
     );
   }
 
@@ -48,7 +59,12 @@ export function ExpensesOverview({ onAdd, onSelect, onSetupVehicle }: ExpensesOv
       data={sortByDateNewestFirst(expenses.data)}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <ExpenseListItem expense={item} onPress={onSelect} />}
-      ListHeaderComponent={<Button label={t('expenses.add')} onPress={onAdd} />}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          {header}
+          <Button label={t('expenses.add')} onPress={onAdd} />
+        </View>
+      }
       contentContainerStyle={styles.list}
     />
   );
@@ -58,5 +74,8 @@ const styles = StyleSheet.create({
   list: {
     gap: spacing.sm,
     padding: spacing.md,
+  },
+  header: {
+    gap: spacing.md,
   },
 });

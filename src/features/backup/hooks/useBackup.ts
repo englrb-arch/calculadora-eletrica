@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useCombustionReferenceRepository } from '@/features/dashboard';
 import { useExpenseRepository } from '@/features/expenses';
+import { useReminderRepository } from '@/features/reminders';
 import { useRechargeRepository } from '@/features/recharges';
 import { useVehicleRepository } from '@/features/vehicle';
 import { exportJson } from '@/shared/lib/fileExport/exportFile';
@@ -23,6 +24,7 @@ function useRepositories() {
     recharges: useRechargeRepository(),
     expenses: useExpenseRepository(),
     combustionReference: useCombustionReferenceRepository(),
+    reminders: useReminderRepository(),
   };
 }
 
@@ -38,14 +40,18 @@ export function useExportBackup() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      const [vehicle, recharges, expenses, combustionReference] = await Promise.all([
+      const [vehicle, recharges, expenses, combustionReference, reminders] = await Promise.all([
         repositories.vehicle.get(),
         repositories.recharges.list(),
         repositories.expenses.list(),
         repositories.combustionReference.get(),
+        repositories.reminders.list(),
       ]);
       const now = new Date();
-      const text = createBackup({ vehicle, recharges, expenses, combustionReference }, now);
+      const text = createBackup(
+        { vehicle, recharges, expenses, combustionReference, reminders },
+        now,
+      );
       await exportJson(backupFileBaseName, todayIsoDate(now), text);
       await info.setLastBackupAt(now.toISOString());
     },
@@ -73,6 +79,7 @@ export function useRestoreBackup() {
         data.vehicle ? repositories.vehicle.save(data.vehicle) : repositories.vehicle.remove(),
         repositories.recharges.replaceAll(data.recharges),
         repositories.expenses.replaceAll(data.expenses),
+        repositories.reminders.replaceAll(data.reminders),
         data.combustionReference
           ? repositories.combustionReference.save(data.combustionReference)
           : repositories.combustionReference.remove(),

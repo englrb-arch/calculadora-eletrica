@@ -7,6 +7,7 @@ import {
 } from '@/features/dashboard';
 import { createExpenseRepository, ExpenseRepositoryProvider } from '@/features/expenses';
 import { createRechargeRepository, RechargeRepositoryProvider } from '@/features/recharges';
+import { createReminderRepository, ReminderRepositoryProvider } from '@/features/reminders';
 import type { Recharge } from '@/features/recharges/model';
 import { createVehicleRepository, VehicleRepositoryProvider } from '@/features/vehicle';
 import { saveTextFile } from '@/shared/lib/fileExport/saveTextFile';
@@ -43,6 +44,7 @@ async function setup() {
     expenses: createExpenseRepository(storage),
     reference: createCombustionReferenceRepository(storage),
     info: createBackupInfoRepository(storage),
+    reminders: createReminderRepository(storage),
   };
   await repositories.vehicle.save(vehicle);
   await repositories.recharges.save(recharge('current', 15200));
@@ -53,7 +55,9 @@ async function setup() {
         <ExpenseRepositoryProvider value={repositories.expenses}>
           <CombustionReferenceRepositoryProvider value={repositories.reference}>
             <BackupInfoRepositoryProvider value={repositories.info}>
-              {children}
+              <ReminderRepositoryProvider value={repositories.reminders}>
+                {children}
+              </ReminderRepositoryProvider>
             </BackupInfoRepositoryProvider>
           </CombustionReferenceRepositoryProvider>
         </ExpenseRepositoryProvider>
@@ -70,6 +74,7 @@ const backupFromFile = createBackup(
     recharges: [recharge('a', 15300), recharge('b', 15600)],
     expenses: [],
     combustionReference: { fuelPriceCentsPerLiter: 629, kmPerLiter: 10.5 },
+    reminders: [{ id: 'm1', vehicleId: 'v1', kind: 'ipva', dueDate: '2027-01-31' }],
   },
   new Date('2026-12-01T12:00:00Z'),
 );
@@ -112,6 +117,7 @@ describe('BackupSettings', () => {
     expect(await screen.findByText('Dados restaurados.')).toBeOnTheScreen();
     expect((await repositories.recharges.list()).map((item) => item.id)).toEqual(['a', 'b']);
     expect((await repositories.vehicle.get())?.name).toBe('EX2 do backup');
+    expect((await repositories.reminders.list()).map((item) => item.kind)).toEqual(['ipva']);
     expect(await repositories.reference.get()).toEqual({
       fuelPriceCentsPerLiter: 629,
       kmPerLiter: 10.5,

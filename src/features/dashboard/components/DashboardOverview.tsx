@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -55,6 +55,8 @@ export type DashboardOverviewProps = {
   onAddRecharge: () => void;
   onSetupVehicle: () => void;
   onOpenSettings: () => void;
+  /** Shown under the summary, e.g. reminders that are due. */
+  alerts?: ReactNode;
 };
 
 /** Costs, consumption and autonomy for a chosen period, plus the all-time charts and losses. */
@@ -62,6 +64,7 @@ export function DashboardOverview({
   onAddRecharge,
   onSetupVehicle,
   onOpenSettings,
+  alerts,
 }: DashboardOverviewProps) {
   const { t } = useTranslation();
   const [period, setPeriod] = useState<Period>('all');
@@ -173,6 +176,7 @@ export function DashboardOverview({
         insights={insights}
         today={today}
       />
+      {alerts}
       <SegmentedControl
         label={t('dashboard.periodLabel')}
         options={periodOptions}

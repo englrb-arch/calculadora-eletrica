@@ -18,6 +18,7 @@ const data: BackupData = {
     { id: 'e1', vehicleId: 'v1', date: '2026-11-25', category: 'insurance', amountCents: 250000 },
   ],
   combustionReference: { fuelPriceCentsPerLiter: 629, kmPerLiter: 10.5 },
+  reminders: [{ id: 'm1', vehicleId: 'v1', kind: 'service', dueKm: 25000, repeatKm: 10000 }],
 };
 
 describe('backup file', () => {
@@ -41,6 +42,7 @@ describe('backup file', () => {
       recharges: [],
       expenses: [],
       combustionReference: null,
+      reminders: [],
     };
     expect(parseBackup(createBackup(empty, new Date()))).toMatchObject({
       ok: true,
@@ -63,6 +65,17 @@ describe('backup file', () => {
     ],
   ])('rejects %s', (_, text, error) => {
     expect(parseBackup(text)).toEqual({ ok: false, error });
+  });
+
+  it('reads backups made before reminders existed', () => {
+    const text = createBackup(data, new Date());
+    const old = JSON.parse(text) as { data: { reminders?: unknown } };
+    delete old.data.reminders;
+
+    expect(parseBackup(JSON.stringify(old))).toMatchObject({
+      ok: true,
+      backup: { data: { reminders: [] } },
+    });
   });
 
   it('rejects a backup with an invalid record instead of restoring part of it', () => {
