@@ -29,7 +29,19 @@ export function efficiencyOf(reference: CombustionReference): CombustionEfficien
   };
 }
 
+/** Approximate CO₂ from burning a liter of Brazilian regular gasoline (with ethanol). */
+export const gasolineKgCo2PerLiter = 2.0;
+/** Approximate CO₂ per kWh of the Brazilian grid, which is mostly hydro, wind and solar. */
+export const gridKgCo2PerKwh = 0.05;
+
+/** CO₂ a combustion car would emit over the same driving, minus the grid's share for charging. */
+export function co2AvoidedKg({ liters, gridKwh }: { liters: number; gridKwh: number }): number {
+  return liters * gasolineKgCo2PerLiter - gridKwh * gridKgCo2PerKwh;
+}
+
 export type CombustionComparison = {
+  /** Fuel the combustion car would burn. */
+  liters: number;
   combustionCostCents: number;
   combustionCostPerKmCents: number;
   /** Positive when the electric car was cheaper. */
@@ -65,6 +77,7 @@ export function compareWithCombustion({
     distanceKm > 0 ? (liters * price) / distanceKm : price / efficiency.mixedKmPerLiter;
 
   return {
+    liters,
     combustionCostCents,
     combustionCostPerKmCents,
     savingsCents: combustionCostCents - electricCostCents,

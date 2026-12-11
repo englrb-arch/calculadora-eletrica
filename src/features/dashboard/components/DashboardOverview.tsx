@@ -37,21 +37,30 @@ import {
   computeSummary,
   computeUsageBreakdown,
 } from '../domain/metrics';
-import { compareWithCombustion } from '../domain/combustion';
+import { co2AvoidedKg, compareWithCombustion } from '../domain/combustion';
 import { estimateBatteryHealth } from '../domain/batteryHealth';
 import { computeChargeSpeed } from '../domain/chargeSpeed';
 import { computeInsights } from '../domain/insights';
 import { computePayback } from '../domain/payback';
-import { daysInclusive, periodRange, periods, type Period } from '../domain/periods';
+import { computeStationPrices } from '../domain/stations';
+import {
+  daysInclusive,
+  daysLeftInMonth,
+  periodRange,
+  periods,
+  type Period,
+} from '../domain/periods';
 import { useCombustionReference } from '../hooks/useCombustionReference';
 import { AutonomyByMonthCard } from './AutonomyByMonthCard';
 import { BatteryHealthCard } from './BatteryHealthCard';
+import { BudgetCard } from './BudgetCard';
 import { ChargeSpeedCard } from './ChargeSpeedCard';
 import { ChargingLossCard } from './ChargingLossCard';
 import { CostHeroCard } from './CostHeroCard';
 import { CombustionComparisonCard } from './CombustionComparisonCard';
 import { MonthlyCostChart } from './MonthlyCostChart';
 import { PaybackCard } from './PaybackCard';
+import { StationsCard } from './StationsCard';
 import { SummaryHeaderCard } from './SummaryHeaderCard';
 import { UsageComparisonCard } from './UsageComparisonCard';
 
@@ -172,6 +181,8 @@ export function DashboardOverview({
     today,
   });
 
+  const monthSummary = computeSummary({ ...input, range: periodRange('month', today) });
+
   // The payback looks at everything recorded, whatever the period chosen.
   const difference = reference.data?.carPriceDifferenceCents;
   const allSummary = computeSummary(input);
@@ -202,6 +213,13 @@ export function DashboardOverview({
         today={today}
       />
       {alerts}
+      {vehicle.data.monthlyBudgetCents !== undefined && (
+        <BudgetCard
+          spentCents={monthSummary.totalCostCents}
+          budgetCents={vehicle.data.monthlyBudgetCents}
+          daysLeft={daysLeftInMonth(today)}
+        />
+      )}
       <SegmentedControl
         label={t('dashboard.periodLabel')}
         options={periodOptions}
@@ -225,6 +243,11 @@ export function DashboardOverview({
             }
             energyCostPerKmCents={summary.energyCostPerKmCents}
             comparison={comparison}
+            co2Kg={
+              comparison
+                ? co2AvoidedKg({ liters: comparison.liters, gridKwh: summary.energyKwh })
+                : null
+            }
             onConfigureComparison={onOpenSettings}
           />
           <Button label={t('dashboard.addRecharge')} onPress={onAddRecharge} />
@@ -286,6 +309,7 @@ export function DashboardOverview({
       />
       <ChargingLossCard report={chargingLoss} />
       <ChargeSpeedCard speeds={computeChargeSpeed(recharges.data)} />
+      <StationsCard stations={computeStationPrices(recharges.data)} />
 
       {hasData && (
         <Disclosure

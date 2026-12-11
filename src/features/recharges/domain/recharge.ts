@@ -33,6 +33,8 @@ export const rechargeSchema = z
     // The charging session, when informed.
     durationMinutes: z.number().int().positive().max(4320).optional(),
     chargerType: z.enum(chargerTypes).optional(),
+    /** Name of the station or charger, to compare prices between places. */
+    stationName: z.string().trim().min(1).max(40).optional(),
   })
   .refine((recharge) => recharge.location !== 'free' || recharge.costCents === 0, {
     path: ['costCents'],

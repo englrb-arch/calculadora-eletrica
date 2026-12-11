@@ -1,10 +1,12 @@
-import type { TextStyle } from 'react-native';
+import { Appearance, type TextStyle } from 'react-native';
 
-// Light, iOS-like theme (grouped gray background, white cards). Text colors keep a contrast
-// ratio of at least 4.5:1 against `background` and `surface`.
-export const colors = {
+// iOS-like themes (grouped background, cards on top). Text colors keep a contrast ratio of at
+// least 4.5:1 against `background` and `surface`; chart series are validated for each surface.
+const lightColors = {
   background: '#f2f2f7',
   surface: '#ffffff',
+  /** The selected segment of a segmented control. */
+  raised: '#ffffff',
   /** Input outlines and separators that must stay visible. */
   border: '#d8d8de',
   /** Hairline between rows inside a card. */
@@ -14,7 +16,7 @@ export const colors = {
   text: '#1c1c1e',
   textMuted: '#636366',
   primary: '#0062d1',
-  /** Text and icons drawn on top of `primary`. */
+  /** Text and icons drawn on top of `primary` (and other solid accents). */
   onPrimary: '#ffffff',
   primarySoft: '#e3eefc',
   accent: '#0e7490',
@@ -28,7 +30,42 @@ export const colors = {
   series1: '#2563eb',
   series2: '#e76624',
   series3: '#00a888',
-} as const;
+};
+
+export type ColorToken = keyof typeof lightColors;
+
+const darkColors: Record<ColorToken, string> = {
+  background: '#000000',
+  surface: '#1c1c1e',
+  raised: '#636366',
+  border: '#48484a',
+  divider: '#2c2c2e',
+  track: '#2c2c2e',
+  text: '#f2f2f7',
+  textMuted: '#aeaeb2',
+  primary: '#4c9bff',
+  onPrimary: '#001a33',
+  primarySoft: '#16283f',
+  accent: '#3cc6d9',
+  accentSoft: '#10323a',
+  success: '#4cd36b',
+  successSoft: '#16301f',
+  warning: '#ffb340',
+  warningSoft: '#3a2a12',
+  danger: '#ff6961',
+  series1: '#338ced',
+  series2: '#e76624',
+  series3: '#00a888',
+};
+
+/**
+ * Follows the phone's light or dark mode when the app opens. Styles are created once, so a change
+ * of mode applies the next time the app is opened.
+ */
+export const colorScheme: 'light' | 'dark' =
+  Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+
+export const colors: Record<ColorToken, string> = colorScheme === 'dark' ? darkColors : lightColors;
 
 export const spacing = {
   xs: 4,
@@ -56,5 +93,4 @@ export const typography = {
 
 export const minTouchSize = 44;
 
-export type ColorToken = keyof typeof colors;
 export type TypographyVariant = keyof typeof typography;

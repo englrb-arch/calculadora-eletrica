@@ -37,8 +37,8 @@ describe('ExportRechargesButton', () => {
         'Bateria antes (%);Bateria depois (%);Origem da energia;Uso;' +
         'Km (painel do carro);Consumo kWh/100km (painel do carro);' +
         'Velocidade média km/h (painel do carro);Ar-condicionado % (painel do carro);' +
-        'Tipo de carregador;Tempo de carga (min)\r\n' +
-        '20/11/2026;Casa;30,5;27,45;0,90;15200;;;Carregador;;;;;;;',
+        'Tipo de carregador;Tempo de carga (min);Posto\r\n' +
+        '20/11/2026;Casa;30,5;27,45;0,90;15200;;;Carregador;;;;;;;;',
     });
   });
 

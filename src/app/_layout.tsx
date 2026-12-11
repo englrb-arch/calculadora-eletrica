@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppProviders } from '@/bootstrap/AppProviders';
 import { consoleLogger } from '@/shared/lib/logger';
-import { colors, ErrorState, Screen } from '@/shared/ui';
+import { colors, colorScheme, ErrorState, Screen } from '@/shared/ui';
 
 /** Last line of defence for render errors anywhere in the app. */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
@@ -45,7 +45,7 @@ export default function RootLayout() {
 
   return (
     <AppProviders>
-      <StatusBar style="dark" />
+      <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       <Tabs
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },

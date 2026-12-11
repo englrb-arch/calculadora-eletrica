@@ -1,4 +1,4 @@
-import { addDays, daysInclusive, inRange, periodRange } from './periods';
+import { addDays, daysInclusive, daysLeftInMonth, inRange, periodRange } from './periods';
 
 describe('periodRange', () => {
   const today = '2026-12-07';
@@ -33,5 +33,12 @@ describe('date helpers', () => {
     expect(inRange('2026-12-01', range)).toBe(true);
     expect(inRange('2026-11-30', range)).toBe(false);
     expect(inRange('2020-01-01', null)).toBe(true);
+  });
+});
+
+describe('daysLeftInMonth', () => {
+  it('counts today until the end of the month', () => {
+    expect(daysLeftInMonth('2026-12-11')).toBe(21);
+    expect(daysLeftInMonth('2026-02-28')).toBe(1);
   });
 });

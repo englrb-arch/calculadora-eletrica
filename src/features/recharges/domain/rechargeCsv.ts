@@ -23,6 +23,7 @@ export type RechargeCsvHeaders = {
   panelAc: string;
   chargerType: string;
   duration: string;
+  station: string;
 };
 
 /** Spreadsheet rows, oldest first, with numbers written as Brazilian spreadsheets read them. */
@@ -59,6 +60,7 @@ export function rechargesToCsvRows(
       optional(recharge.panelAcPercent),
       recharge.chargerType ? chargerTypeLabel(recharge.chargerType) : '',
       recharge.durationMinutes?.toString() ?? '',
+      recharge.stationName ?? '',
     ]);
   return [
     [
@@ -78,6 +80,7 @@ export function rechargesToCsvRows(
       headers.panelAc,
       headers.chargerType,
       headers.duration,
+      headers.station,
     ],
     ...rows,
   ];

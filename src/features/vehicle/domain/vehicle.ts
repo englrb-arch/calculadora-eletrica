@@ -10,6 +10,8 @@ export const vehicleSchema = z.object({
   chargingLossPercent: z.number().int().min(0).max(50).optional(),
   /** Price of a kWh at home (taxes included), in cents; fills the cost of home recharges. */
   homePriceCentsPerKwh: z.number().positive().max(1000).optional(),
+  /** Monthly spending target (energy + other expenses), in cents. */
+  monthlyBudgetCents: z.number().int().positive().optional(),
 });
 
 export type Vehicle = z.infer<typeof vehicleSchema>;

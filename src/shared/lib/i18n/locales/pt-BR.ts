@@ -132,6 +132,7 @@ export const ptBR = {
       saved: 'Economizou {{value}}',
       extra: 'Gastou {{value}} a mais',
       setup: 'Compare com um carro a combustão',
+      co2: '≈ {{value}} kg de CO₂ evitados',
     },
     kpi: {
       distance: 'Rodados',
@@ -159,6 +160,19 @@ export const ptBR = {
         '{{cheapest}}: kWh {{percent}}% mais barato que {{pricier}} ({{cheapestPrice}} × {{pricierPrice}})',
       autonomyUp: 'Autonomia subiu {{percent}}% nos últimos 90 dias',
       autonomyDown: 'Autonomia caiu {{percent}}% nos últimos 90 dias',
+    },
+    stations: {
+      title: 'Preço por posto',
+      cheapest: '{{name}} (mais barato)',
+      price: '{{price}}/kWh',
+    },
+    budget: {
+      title: 'Orçamento do mês',
+      ringLabel: '{{percent}}% do orçamento do mês usado',
+      spent: '{{spent}} de {{budget}}',
+      left_one: 'Restam {{value}} para {{count}} dia',
+      left_other: 'Restam {{value}} para {{count}} dias',
+      over: 'Passou {{value}} do orçamento',
     },
     health: {
       title: 'Saúde da bateria',
@@ -215,7 +229,8 @@ export const ptBR = {
     electricCost: 'Com energia elétrica',
     savings: 'Você economizou',
     extraCost: 'Você gastou a mais',
-    comparisonNote: 'Compara só energia com combustível, sem os outros gastos.',
+    comparisonNote:
+      'Compara só energia com combustível, sem os outros gastos. CO₂: ≈ 2,0 kg por litro de gasolina comum, menos ≈ 0,05 kg por kWh da rede elétrica brasileira (estimativas).',
     comparisonBasis:
       'A combustão: cidade {{city}} km/L ({{cityKm}} km) · estrada {{highway}} km/L ({{highwayKm}} km) · misto e sem marcação {{mixed}} km/L ({{otherKm}} km).',
     methodNote:
@@ -247,6 +262,7 @@ export const ptBR = {
       panelAc: 'Ar-condicionado % (painel do carro)',
       chargerType: 'Tipo de carregador',
       duration: 'Tempo de carga (min)',
+      station: 'Posto',
     },
     energySources: {
       charger: 'Carregador',
@@ -352,6 +368,9 @@ export const ptBR = {
       costPerKwh: 'Preço por kWh (R$)',
       costPerKwhPlaceholder: 'Ex.: 0,90',
       homeTariffApplied: 'Tarifa de casa (Ajustes ▸ Seu veículo). Pode alterar.',
+      station: 'Nome do posto ou carregador',
+      stationPlaceholder: 'Ex.: Eletroposto Shopping',
+      stationHint: 'Opcional. Compara o preço entre postos no Painel.',
       sessionTitle: 'Sessão de recarga',
       sessionIntro: 'Opcional. Mostra a velocidade do carregador e quanto você paga pela rapidez.',
       chargerType: 'Tipo de carregador',
@@ -566,6 +585,9 @@ export const ptBR = {
     chargingLoss: 'Perda no carregamento (%)',
     chargingLossHint:
       'Parte da energia da tomada que se perde ao carregar. Usada para estimar os kWh quando a recarga é informada pela % da bateria.',
+    monthlyBudget: 'Orçamento mensal (R$)',
+    monthlyBudgetPlaceholder: 'Ex.: 300,00',
+    monthlyBudgetHint: 'Opcional. Energia + outros gastos; o Painel mostra quanto já foi no mês.',
     homePrice: 'Tarifa de casa (R$/kWh)',
     homePricePlaceholder: 'Ex.: 0,95',
     homePriceHint:

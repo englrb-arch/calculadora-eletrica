@@ -35,6 +35,7 @@ export function ExportRechargesButton() {
             panelAc: t('dataExport.rechargeHeaders.panelAc'),
             chargerType: t('dataExport.rechargeHeaders.chargerType'),
             duration: t('dataExport.rechargeHeaders.duration'),
+            station: t('dataExport.rechargeHeaders.station'),
           },
           locationLabel: (location) => t(`recharges.locations.${location}`),
           energySourceLabel: (source) => t(`dataExport.energySources.${source}`),

@@ -6,7 +6,11 @@ import {
   optionalDecimalField,
   requiredText,
 } from '@/shared/lib/forms/fields';
-import { formatDecimalInput } from '@/shared/lib/forms/numberInput';
+import {
+  formatDecimalInput,
+  formatMoneyInput,
+  parseMoneyInput,
+} from '@/shared/lib/forms/numberInput';
 
 import { chargingLossOf, vehicleSchema, type Vehicle } from './vehicle';
 
@@ -21,6 +25,18 @@ export const vehicleFormSchema = z.object({
     (value) => value === undefined || value > 0,
     { message: 'validation.invalidNumber' },
   ),
+  monthlyBudget: z
+    .string()
+    .trim()
+    .transform((text, ctx) => {
+      if (text === '') return undefined;
+      const cents = parseMoneyInput(text);
+      if (cents === null || cents <= 0) {
+        ctx.addIssue({ code: 'custom', message: 'validation.invalidNumber' });
+        return z.NEVER;
+      }
+      return cents;
+    }),
 });
 
 /** What the inputs hold (text). */
@@ -38,13 +54,18 @@ export function toVehicleFormInput(vehicle: Vehicle | null): VehicleFormInput {
       vehicle?.homePriceCentsPerKwh === undefined
         ? ''
         : formatDecimalInput(Number((vehicle.homePriceCentsPerKwh / 100).toFixed(4))),
+    monthlyBudget: vehicle?.monthlyBudgetCents ? formatMoneyInput(vehicle.monthlyBudgetCents) : '',
   };
 }
 
-export function toVehicle({ homePricePerKwh, ...values }: VehicleFormValues, id: string): Vehicle {
+export function toVehicle(
+  { homePricePerKwh, monthlyBudget, ...values }: VehicleFormValues,
+  id: string,
+): Vehicle {
   return vehicleSchema.parse({
     id,
     ...values,
+    ...(monthlyBudget !== undefined && { monthlyBudgetCents: monthlyBudget }),
     ...(homePricePerKwh !== undefined && {
       homePriceCentsPerKwh: Number((homePricePerKwh * 100).toFixed(2)),
     }),

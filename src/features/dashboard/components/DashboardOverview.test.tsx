@@ -65,11 +65,13 @@ async function renderDashboard({
   withVehicle = true,
   withRecharges = true,
   reference = null,
+  vehicleOverrides = {},
   recharges: rechargeData = recharges,
 }: {
   withVehicle?: boolean;
   withRecharges?: boolean;
   reference?: CombustionReference | null;
+  vehicleOverrides?: Partial<Vehicle>;
   recharges?: Recharge[];
 } = {}) {
   const storage = createMemoryKeyValueStorage();
@@ -79,7 +81,7 @@ async function renderDashboard({
     expenses: createExpenseRepository(storage),
     reference: createCombustionReferenceRepository(storage),
   };
-  if (withVehicle) await repositories.vehicle.save(vehicle);
+  if (withVehicle) await repositories.vehicle.save({ ...vehicle, ...vehicleOverrides });
   if (withRecharges) for (const item of rechargeData) await repositories.recharges.save(item);
   for (const item of expenses) await repositories.expenses.save(item);
   if (reference) await repositories.reference.save(reference);
@@ -331,6 +333,13 @@ describe('DashboardOverview', () => {
     expect(
       await screen.findByText(/^Para estimar, informe em recargas seguidas/),
     ).toBeOnTheScreen();
+  });
+
+  it('shows this month against the monthly budget', async () => {
+    await renderDashboard({ vehicleOverrides: { monthlyBudgetCents: 50_000 } });
+
+    expect(await screen.findByRole('header', { name: 'Orçamento do mês' })).toBeOnTheScreen();
+    expect(screen.getByText(/^R\$\s[\d.,]+ de R\$\s500,00$/)).toBeOnTheScreen();
   });
 
   it('puts the add-recharge action on the dashboard', async () => {

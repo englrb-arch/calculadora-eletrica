@@ -18,6 +18,13 @@ export function daysInclusive(from: string, to: string): number {
   return Math.round((toUtc(to) - toUtc(from)) / 86_400_000) + 1;
 }
 
+/** Days from today to the end of its month, today included. */
+export function daysLeftInMonth(today: string): number {
+  const [year, month] = today.split('-').map(Number) as [number, number];
+  const lastDay = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+  return daysInclusive(today, lastDay);
+}
+
 export function inRange(isoDate: string, range: DateRange | null | undefined): boolean {
   return !range || (isoDate >= range.from && isoDate <= range.to);
 }

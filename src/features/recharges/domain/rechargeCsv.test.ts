@@ -18,6 +18,7 @@ const headers: RechargeCsvHeaders = {
   panelAc: 'Ar-condicionado (%)',
   chargerType: 'Tipo',
   duration: 'Tempo (min)',
+  station: 'Posto',
 };
 const usageLabel = (usage: string) => ({ city: 'Cidade', highway: 'Estrada' })[usage] ?? usage;
 const energySourceLabel = (source: string) =>
@@ -78,6 +79,7 @@ describe('rechargesToCsvRows', () => {
         'Ar-condicionado (%)',
         'Tipo',
         'Tempo (min)',
+        'Posto',
       ],
       [
         '20/11/2026',
@@ -96,6 +98,7 @@ describe('rechargesToCsvRows', () => {
         '1',
         '',
         '',
+        '',
       ],
       [
         '02/12/2026',
@@ -107,6 +110,7 @@ describe('rechargesToCsvRows', () => {
         '60',
         '90',
         'Estimada pela %',
+        '',
         '',
         '',
         '',

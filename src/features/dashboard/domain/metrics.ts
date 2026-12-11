@@ -19,6 +19,8 @@ export type RechargeEntry = {
   /** Battery level before and after, when informed. */
   startPercent?: number;
   endPercent?: number;
+  /** Name of the station, when informed. */
+  stationName?: string;
   /** The charging session, when informed. */
   chargerType?: 'ac' | 'dc';
   durationMinutes?: number;

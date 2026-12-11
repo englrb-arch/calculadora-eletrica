@@ -151,6 +151,15 @@ export function RechargeForm({
         label={t('recharges.fields.location')}
         options={locationOptions}
       />
+      {location !== 'home' && (
+        <FormTextField
+          control={control}
+          name="stationName"
+          label={t('recharges.fields.station')}
+          placeholder={t('recharges.fields.stationPlaceholder')}
+          hint={t('recharges.fields.stationHint')}
+        />
+      )}
       <FormChoiceChips
         control={control}
         name="energyMode"

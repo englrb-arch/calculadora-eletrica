@@ -28,6 +28,7 @@ const filled: RechargeFormInput = {
   panelAcPercent: '',
   chargerType: '',
   durationMinutes: '',
+  stationName: '',
 };
 
 function messagesOf(input: RechargeFormInput) {
@@ -228,6 +229,7 @@ describe('toRechargeFormInput', () => {
       panelAcPercent: '',
       chargerType: '',
       durationMinutes: '',
+      stationName: '',
     });
   });
 
@@ -256,6 +258,7 @@ describe('toRechargeFormInput', () => {
       panelAcPercent: '',
       chargerType: '',
       durationMinutes: '',
+      stationName: '',
     });
   });
 
@@ -361,5 +364,14 @@ describe('toRechargeFormInput with the home tariff', () => {
       '2026-12-11',
     );
     expect(input).toMatchObject({ chargerType: 'dc', durationMinutes: '50 min' });
+  });
+});
+
+describe('rechargeFormSchema, station', () => {
+  it('keeps a trimmed station name and drops an empty one', () => {
+    expect(
+      rechargeFormSchema.parse({ ...filled, location: 'public', stationName: ' Eletroposto X ' }),
+    ).toMatchObject({ stationName: 'Eletroposto X' });
+    expect(rechargeFormSchema.parse(filled).stationName).toBeUndefined();
   });
 });

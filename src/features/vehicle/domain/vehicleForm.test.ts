@@ -8,6 +8,7 @@ describe('vehicleFormSchema', () => {
       initialOdometerKm: '15.200',
       chargingLossPercent: '12',
       homePricePerKwh: '',
+      monthlyBudget: '',
     });
 
     expect(result).toEqual({
@@ -25,6 +26,7 @@ describe('vehicleFormSchema', () => {
       initialOdometerKm: '15,5',
       chargingLossPercent: '10',
       homePricePerKwh: '',
+      monthlyBudget: '',
     });
 
     expect(result.success).toBe(false);
@@ -45,6 +47,7 @@ describe('vehicleFormSchema', () => {
       initialOdometerKm: '0',
       chargingLossPercent: '10',
       homePricePerKwh: '',
+      monthlyBudget: '',
     });
 
     expect(result.error?.issues[0]?.message).toBe('validation.tooLarge');
@@ -57,6 +60,7 @@ describe('vehicleFormSchema', () => {
       initialOdometerKm: '0',
       chargingLossPercent: '60',
       homePricePerKwh: '',
+      monthlyBudget: '',
     });
 
     expect(result.error?.issues[0]?.message).toBe('validation.tooLarge');
@@ -71,6 +75,7 @@ describe('toVehicleFormInput', () => {
       initialOdometerKm: '',
       chargingLossPercent: '10',
       homePricePerKwh: '',
+      monthlyBudget: '',
     });
   });
 
@@ -88,6 +93,7 @@ describe('toVehicleFormInput', () => {
       initialOdometerKm: '15200',
       chargingLossPercent: '10',
       homePricePerKwh: '',
+      monthlyBudget: '',
     });
   });
 });
@@ -100,7 +106,9 @@ describe('toVehicle', () => {
       initialOdometerKm: 15200,
       chargingLossPercent: 12,
     };
-    expect(toVehicle({ ...values, homePricePerKwh: undefined }, 'v1')).toEqual({
+    expect(
+      toVehicle({ ...values, homePricePerKwh: undefined, monthlyBudget: undefined }, 'v1'),
+    ).toEqual({
       id: 'v1',
       ...values,
     });
@@ -114,10 +122,15 @@ describe('toVehicle', () => {
         initialOdometerKm: 0,
         chargingLossPercent: 10,
         homePricePerKwh: 0.8935,
+        monthlyBudget: 30000,
       },
       'v1',
     );
     expect(vehicle.homePriceCentsPerKwh).toBe(89.35);
-    expect(toVehicleFormInput(vehicle).homePricePerKwh).toBe('0,8935');
+    expect(vehicle.monthlyBudgetCents).toBe(30000);
+    expect(toVehicleFormInput(vehicle)).toMatchObject({
+      homePricePerKwh: '0,8935',
+      monthlyBudget: '300,00',
+    });
   });
 });

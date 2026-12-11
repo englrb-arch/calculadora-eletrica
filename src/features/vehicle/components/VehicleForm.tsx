@@ -93,6 +93,14 @@ export function VehicleForm({
         hint={t('vehicle.homePriceHint')}
         inputMode="decimal"
       />
+      <FormTextField
+        control={control}
+        name="monthlyBudget"
+        label={t('vehicle.monthlyBudget')}
+        placeholder={t('vehicle.monthlyBudgetPlaceholder')}
+        hint={t('vehicle.monthlyBudgetHint')}
+        inputMode="decimal"
+      />
       <Button label={t('common.save')} loading={submitting} onPress={() => void submit()} />
     </View>
   );

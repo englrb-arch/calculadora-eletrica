@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   selected: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.raised,
     shadowColor: '#000000',
     shadowOpacity: 0.12,
     shadowRadius: 3,

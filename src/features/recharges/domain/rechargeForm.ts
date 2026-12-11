@@ -73,6 +73,11 @@ export function createRechargeFormSchema(battery: BatteryInfo) {
       panelConsumptionKwhPer100Km: optionalDecimalField({ max: 100 }),
       panelAverageSpeedKmh: optionalDecimalField({ max: 200 }),
       panelAcPercent: optionalPercentField(),
+      stationName: z
+        .string()
+        .trim()
+        .max(40, { error: 'validation.tooLong' })
+        .transform((value) => value || undefined),
       chargerType: z
         .union([z.literal(''), z.enum(chargerTypes)])
         .transform((value) => value || undefined),
@@ -196,6 +201,7 @@ export function toRechargeFormInput(
       panelAcPercent: '',
       chargerType: '',
       durationMinutes: '',
+      stationName: '',
     };
   }
   const estimated = recharge.energySource === 'batteryEstimate';
@@ -215,6 +221,7 @@ export function toRechargeFormInput(
     panelAverageSpeedKmh: optionalDecimalText(recharge.panelAverageSpeedKmh),
     panelAcPercent: recharge.panelAcPercent?.toString() ?? '',
     chargerType: recharge.chargerType ?? '',
+    stationName: recharge.stationName ?? '',
     durationMinutes:
       recharge.durationMinutes === undefined ? '' : formatDuration(recharge.durationMinutes),
   };

@@ -1,4 +1,9 @@
-import { combustionReferenceSchema, compareWithCombustion, efficiencyOf } from './combustion';
+import {
+  co2AvoidedKg,
+  combustionReferenceSchema,
+  compareWithCombustion,
+  efficiencyOf,
+} from './combustion';
 
 describe('compareWithCombustion', () => {
   it('estimates what the same distance would cost in a combustion car', () => {
@@ -9,6 +14,7 @@ describe('compareWithCombustion', () => {
     });
 
     expect(comparison).toEqual({
+      liters: 50,
       combustionCostCents: 31450,
       combustionCostPerKmCents: 62.9,
       savingsCents: 26050,
@@ -105,5 +111,12 @@ describe('combustionReferenceSchema', () => {
     expect(
       combustionReferenceSchema.safeParse({ fuelPriceCentsPerLiter: 629, kmPerLiter: 0 }).success,
     ).toBe(false);
+  });
+});
+
+describe('co2AvoidedKg', () => {
+  it('subtracts the grid emissions from what the fuel would emit', () => {
+    // 50 L × 2,0 kg − 60 kWh × 0,05 kg.
+    expect(co2AvoidedKg({ liters: 50, gridKwh: 60 })).toBeCloseTo(97);
   });
 });

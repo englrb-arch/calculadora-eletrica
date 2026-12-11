@@ -25,7 +25,7 @@ const locationIcons: Record<ChargeLocation, ComponentProps<typeof MaterialCommun
 export function RechargeListItem({ recharge, onPress }: RechargeListItemProps) {
   const { t } = useTranslation();
   const date = formatDate(recharge.date);
-  const location = t(`recharges.locations.${recharge.location}`);
+  const location = recharge.stationName ?? t(`recharges.locations.${recharge.location}`);
   const kwh = formatNumber(recharge.energyKwh, 1);
   const energy =
     recharge.energySource === 'batteryEstimate'

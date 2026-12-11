@@ -15,6 +15,8 @@ export type CostHeroCardProps = {
   /** Energy-only cost per km of the electric car, for the comparison bars. */
   energyCostPerKmCents: number | null;
   comparison: CombustionComparison | null;
+  /** CO₂ avoided against the combustion car, in kg. */
+  co2Kg?: number | null;
   onConfigureComparison: () => void;
 };
 
@@ -25,6 +27,7 @@ export function CostHeroCard({
   caption,
   energyCostPerKmCents,
   comparison,
+  co2Kg = null,
   onConfigureComparison,
 }: CostHeroCardProps) {
   const { t } = useTranslation();
@@ -105,7 +108,20 @@ export function CostHeroCard({
               },
             ]}
           />
-          <SavingsPill savingsCents={comparison.savingsCents} />
+          <View style={styles.pills}>
+            <SavingsPill savingsCents={comparison.savingsCents} />
+            {co2Kg !== null && co2Kg > 0 && (
+              <View
+                accessible
+                accessibilityLabel={t('dashboard.hero.co2', { value: formatNumber(co2Kg) })}
+                style={[styles.pill, { backgroundColor: colors.successSoft }]}>
+                <MaterialCommunityIcons name="leaf" size={18} color={colors.success} />
+                <AppText color="success" style={styles.pillText}>
+                  {t('dashboard.hero.co2', { value: formatNumber(co2Kg) })}
+                </AppText>
+              </View>
+            )}
+          </View>
         </>
       ) : (
         <Pressable
@@ -169,6 +185,11 @@ const styles = StyleSheet.create({
   },
   ringLabel: {
     fontSize: 11,
+  },
+  pills: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   pill: {
     flexDirection: 'row',
