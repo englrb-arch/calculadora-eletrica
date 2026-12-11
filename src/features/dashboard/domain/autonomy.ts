@@ -68,6 +68,17 @@ export function computeAutonomy(input: AutonomyInput, range?: DateRange | null):
   return autonomyOf(segmentsIn(input, range), input);
 }
 
+/** Autonomy from the recharges marked with one kind of use (city, highway or mixed). */
+export function computeAutonomyForUsage(
+  input: AutonomyInput,
+  usage: 'city' | 'highway' | 'mixed',
+): Autonomy | null {
+  return autonomyOf(
+    segmentsIn(input).filter((segment) => segment.usage === usage),
+    input,
+  );
+}
+
 export function computeAutonomyByMonth(
   input: AutonomyInput,
 ): { month: string; autonomyKm: number; distanceKm: number }[] {

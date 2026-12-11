@@ -78,6 +78,10 @@ export default function RootLayout() {
           }}
         />
         <Tabs.Screen
+          name="trip"
+          options={{ title: t('tabs.trip'), tabBarIcon: tabIcon('map-marker-path') }}
+        />
+        <Tabs.Screen
           name="expenses"
           options={{
             title: t('tabs.expenses'),
