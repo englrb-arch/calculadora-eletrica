@@ -8,6 +8,10 @@ import {
 } from '@/features/dashboard';
 import { createExpenseRepository, ExpenseRepositoryProvider } from '@/features/expenses';
 import {
+  createGameSettingsRepository,
+  GameSettingsRepositoryProvider,
+} from '@/features/gamification';
+import {
   AccessCodeRepositoryProvider,
   createAccessCodeRepository,
   createHttpPanelReader,
@@ -37,6 +41,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     accessCode: createAccessCodeRepository(asyncKeyValueStorage),
     backupInfo: createBackupInfoRepository(asyncKeyValueStorage),
     reminders: createReminderRepository(asyncKeyValueStorage),
+    game: createGameSettingsRepository(asyncKeyValueStorage),
   }));
   const [routeService] = useState(() => createOsmRouteService());
   const [panelReader] = useState(() =>
@@ -55,7 +60,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
                 <PanelReaderProvider value={panelReader}>
                   <BackupInfoRepositoryProvider value={repositories.backupInfo}>
                     <ReminderRepositoryProvider value={repositories.reminders}>
-                      <RouteServiceProvider value={routeService}>{children}</RouteServiceProvider>
+                      <RouteServiceProvider value={routeService}>
+                        <GameSettingsRepositoryProvider value={repositories.game}>
+                          {children}
+                        </GameSettingsRepositoryProvider>
+                      </RouteServiceProvider>
                     </ReminderRepositoryProvider>
                   </BackupInfoRepositoryProvider>
                 </PanelReaderProvider>

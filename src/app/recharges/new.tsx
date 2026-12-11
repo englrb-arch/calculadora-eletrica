@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 
+import { RechargeCelebration } from '@/features/gamification';
 import { RechargeEditor } from '@/features/recharges';
 import { ScrollScreen } from '@/shared/ui';
 
@@ -9,7 +10,12 @@ export default function NewRechargeScreen() {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/recharges'));
   return (
     <ScrollScreen>
-      <RechargeEditor onDone={goBack} />
+      <RechargeEditor
+        onDone={goBack}
+        renderAfterSave={(recharge, done) => (
+          <RechargeCelebration recharge={recharge} onContinue={done} />
+        )}
+      />
     </ScrollScreen>
   );
 }

@@ -1,7 +1,9 @@
+export { AnimatedNumber } from './AnimatedNumber';
 export { AppText, type AppTextProps } from './AppText';
 export { Button, type ButtonProps } from './Button';
 export { BarCompare, type BarCompareRow } from './charts/BarCompare';
 export { Card } from './Card';
+export { Confetti } from './Confetti';
 export { ColumnChart, type Column, type ColumnSegment } from './charts/ColumnChart';
 export { Ring, type RingProps } from './charts/Ring';
 export { ConfirmDeleteButton, type ConfirmDeleteButtonProps } from './ConfirmDeleteButton';

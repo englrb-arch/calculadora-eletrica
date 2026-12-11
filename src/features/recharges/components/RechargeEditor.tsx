@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -15,6 +16,7 @@ import {
 } from '@/shared/ui';
 
 import { measureChargingLoss } from '../domain/chargingLoss';
+import type { Recharge } from '../domain/recharge';
 import { previousOdometerKm, validateOdometerReading } from '../domain/odometer';
 import {
   energyModeOf,
@@ -31,16 +33,20 @@ export type RechargeEditorProps = {
   rechargeId?: string;
   /** Called after a successful save or delete. */
   onDone: () => void;
+  /** Shown after a new recharge is saved (e.g. a reward); it calls `done` to leave. */
+  renderAfterSave?: (recharge: Recharge, done: () => void) => ReactNode;
 };
 
 /** Creates, edits or deletes a recharge. */
-export function RechargeEditor({ rechargeId, onDone }: RechargeEditorProps) {
+export function RechargeEditor({ rechargeId, onDone, renderAfterSave }: RechargeEditorProps) {
   const { t } = useTranslation();
   const vehicle = useVehicle();
   const recharges = useRecharges();
   const save = useSaveRecharge();
   const remove = useDeleteRecharge();
+  const [saved, setSaved] = useState<Recharge | null>(null);
 
+  if (saved && renderAfterSave) return renderAfterSave(saved, onDone);
   if (vehicle.isPending || recharges.isPending) return <LoadingState />;
   if (vehicle.isError || recharges.isError) {
     return (
@@ -78,7 +84,9 @@ export function RechargeEditor({ rechargeId, onDone }: RechargeEditorProps) {
       id: existing?.id ?? createId(),
       vehicleId: currentVehicle.id,
     });
-    save.mutate(recharge, { onSuccess: onDone });
+    save.mutate(recharge, {
+      onSuccess: () => (renderAfterSave && !existing ? setSaved(recharge) : onDone()),
+    });
   };
 
   return (
