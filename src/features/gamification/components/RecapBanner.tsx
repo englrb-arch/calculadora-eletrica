@@ -60,5 +60,6 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+    transform: [{ scale: 0.98 }],
   },
 });

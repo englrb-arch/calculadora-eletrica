@@ -258,6 +258,7 @@ export function DashboardOverview({
               tint="primary"
               label={t('dashboard.kpi.distance')}
               value={dash(summary.distanceKm)}
+              count={{ value: summary.distanceKm, format: (km) => formatNumber(km) }}
               unit="km"
               caption={
                 rates
@@ -271,6 +272,7 @@ export function DashboardOverview({
               tint="success"
               label={t('dashboard.kpi.spent')}
               value={formatCurrency(summary.totalCostCents)}
+              count={{ value: summary.totalCostCents, format: formatCurrency }}
               caption={t('dashboard.kpi.recharges', { count: summary.rechargeCount })}
               style={styles.tile}
             />
@@ -279,6 +281,11 @@ export function DashboardOverview({
               tint="warning"
               label={t('dashboard.kpi.consumption')}
               value={dash(summary.consumptionKwhPer100Km, 1)}
+              count={
+                summary.consumptionKwhPer100Km === null
+                  ? undefined
+                  : { value: summary.consumptionKwhPer100Km, format: (v) => formatNumber(v, 1) }
+              }
               unit="kWh/100km"
               style={styles.tile}
             />
@@ -287,6 +294,11 @@ export function DashboardOverview({
               tint="accent"
               label={t('dashboard.kpi.autonomy')}
               value={dash(autonomy?.autonomyKm)}
+              count={
+                autonomy
+                  ? { value: autonomy.autonomyKm, format: (km) => formatNumber(km) }
+                  : undefined
+              }
               unit="km"
               caption={t('dashboard.kpi.fullBattery')}
               style={styles.tile}

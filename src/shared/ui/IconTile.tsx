@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { AppText } from './AppText';
+import { useTween } from './motion';
 import { colors, radius, spacing } from './theme/tokens';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -22,6 +23,8 @@ export type IconTileProps = ViewProps & {
   value: string;
   unit?: string;
   caption?: string;
+  /** The value as a number, to count up to it; `value` stays the text read aloud. */
+  count?: { value: number; format: (value: number) => string };
 };
 
 /** A key figure with an icon, for scanning a screen at a glance. */
@@ -32,6 +35,7 @@ export function IconTile({
   value,
   unit,
   caption,
+  count,
   style,
   ...props
 }: IconTileProps) {
@@ -52,7 +56,7 @@ export function IconTile({
         </AppText>
       </View>
       <AppText style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
-        {value}
+        {count ? <CountUp {...count} /> : value}
         {unit !== undefined && (
           <AppText color="textMuted" style={styles.unit}>{` ${unit}`}</AppText>
         )}
@@ -64,6 +68,10 @@ export function IconTile({
       )}
     </View>
   );
+}
+
+function CountUp({ value, format }: { value: number; format: (value: number) => string }) {
+  return <>{format(useTween(value))}</>;
 }
 
 const styles = StyleSheet.create({

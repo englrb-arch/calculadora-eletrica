@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '../AppText';
+import { useTween } from '../motion';
 import { colors, spacing } from '../theme/tokens';
 
 export type BarCompareRow = {
@@ -41,13 +42,7 @@ export function BarCompare({ rows }: { rows: readonly BarCompareRow[] }) {
           </View>
           <View style={styles.track}>
             {max > 0 && row.value > 0 && (
-              <View
-                style={[
-                  styles.fill,
-                  // Keep a sliver visible for tiny values.
-                  { width: `${Math.max(3, (row.value / max) * 100)}%`, backgroundColor: row.color },
-                ]}
-              />
+              <BarFill share={Math.max(0.03, row.value / max)} color={row.color} />
             )}
           </View>
           {row.detail !== undefined && (
@@ -59,6 +54,11 @@ export function BarCompare({ rows }: { rows: readonly BarCompareRow[] }) {
       ))}
     </View>
   );
+}
+
+function BarFill({ share, color }: { share: number; color: string }) {
+  const width = useTween(share);
+  return <View style={[styles.fill, { width: `${width * 100}%`, backgroundColor: color }]} />;
 }
 
 const styles = StyleSheet.create({

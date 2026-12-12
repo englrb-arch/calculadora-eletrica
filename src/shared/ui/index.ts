@@ -1,5 +1,6 @@
 export { AnimatedNumber } from './AnimatedNumber';
 export { AppText, type AppTextProps } from './AppText';
+export { useReduceMotion, useTween } from './motion';
 export { Button, type ButtonProps } from './Button';
 export { BarCompare, type BarCompareRow } from './charts/BarCompare';
 export { Card } from './Card';

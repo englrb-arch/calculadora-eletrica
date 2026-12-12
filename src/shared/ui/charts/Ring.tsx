@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
+import { useTween } from '../motion';
 import { colors } from '../theme/tokens';
 
 export type RingProps = {
@@ -18,7 +19,7 @@ export type RingProps = {
 export function Ring({ progress, color, size = 96, strokeWidth = 10, children }: RingProps) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const clamped = Math.min(1, Math.max(0, progress));
+  const clamped = useTween(Math.min(1, Math.max(0, progress)));
   const center = size / 2;
 
   return (
@@ -32,7 +33,7 @@ export function Ring({ progress, color, size = 96, strokeWidth = 10, children }:
           strokeWidth={strokeWidth}
           fill="none"
         />
-        {clamped > 0 && (
+        {clamped > 0.005 && (
           <Circle
             cx={center}
             cy={center}

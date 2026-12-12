@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, BarCompare, Card, colors, Disclosure, Gauge } from '@/shared/ui';
+import { AnimatedNumber, AppText, BarCompare, Card, colors, Disclosure, Gauge } from '@/shared/ui';
 
 import type { EfficiencyScore } from '../domain/score';
 import { useGameProgress } from '../hooks/useGame';
@@ -36,7 +36,7 @@ function ScoreView({ score }: { score: EfficiencyScore }) {
         })}
         style={styles.gauge}>
         <Gauge value={score.total / 100} color={color} width={220}>
-          <AppText style={styles.total}>{score.total}</AppText>
+          <AnimatedNumber style={styles.total} value={score.total} duration={1000} />
           <AppText variant="caption" style={{ color }}>
             {t(`game.score.grades.${key}`)}
           </AppText>

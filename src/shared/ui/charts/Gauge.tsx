@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { useTween } from '../motion';
 import { colors } from '../theme/tokens';
 
 export type GaugeProps = {
@@ -24,7 +25,7 @@ function arc(cx: number, cy: number, r: number, from: number, to: number): strin
 
 /** A half-circle meter, like a speedometer, filling left to right. Decorative: say it in text. */
 export function Gauge({ value, color, width = 200, strokeWidth = 16, children }: GaugeProps) {
-  const clamped = Math.min(1, Math.max(0, value));
+  const clamped = useTween(Math.min(1, Math.max(0, value)), 1000);
   const r = (width - strokeWidth) / 2;
   const cx = width / 2;
   const cy = r + strokeWidth / 2;

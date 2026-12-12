@@ -3,7 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatCurrency, formatNumber } from '@/shared/lib/format';
-import { AppText, BarCompare, Card, colors, minTouchSize, Ring, spacing } from '@/shared/ui';
+import {
+  AnimatedNumber,
+  AppText,
+  BarCompare,
+  Card,
+  colors,
+  minTouchSize,
+  Ring,
+  spacing,
+} from '@/shared/ui';
 
 import type { CombustionComparison } from '../domain/combustion';
 
@@ -53,14 +62,20 @@ export function CostHeroCard({
           <AppText variant="caption" color="textMuted">
             {label}
           </AppText>
-          <AppText variant="display" numberOfLines={1} adjustsFontSizeToFit>
-            {value}
-            {costPerKmCents !== null && (
+          {costPerKmCents === null ? (
+            <AppText variant="display">{value}</AppText>
+          ) : (
+            <AnimatedNumber
+              variant="display"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              value={costPerKmCents}
+              format={formatCurrency}>
               <AppText color="textMuted" style={styles.unit}>
                 /km
               </AppText>
-            )}
-          </AppText>
+            </AnimatedNumber>
+          )}
           <AppText variant="caption" color="textMuted" style={styles.caption}>
             {caption}
           </AppText>

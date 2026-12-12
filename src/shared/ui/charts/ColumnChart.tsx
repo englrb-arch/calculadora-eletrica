@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '../AppText';
+import { useTween } from '../motion';
 import { colors, spacing } from '../theme/tokens';
 
 export type ColumnSegment = { value: number; color: string };
@@ -52,19 +54,21 @@ export function ColumnChart({ columns, height = 120 }: ColumnChartProps) {
               {column.valueLabel}
             </AppText>
             <View style={[styles.plot, { height }]}>
-              {[...visible].reverse().map((segment, index) => (
-                <View
-                  key={index}
-                  style={[
-                    styles.segment,
-                    {
-                      height: max > 0 ? Math.max(2, (segment.value / max) * height) : 0,
-                      backgroundColor: segment.color,
-                    },
-                    index === 0 && styles.top,
-                  ]}
-                />
-              ))}
+              <Rising>
+                {[...visible].reverse().map((segment, index) => (
+                  <View
+                    key={index}
+                    style={[
+                      styles.segment,
+                      {
+                        height: max > 0 ? Math.max(2, (segment.value / max) * height) : 0,
+                        backgroundColor: segment.color,
+                      },
+                      index === 0 && styles.top,
+                    ]}
+                  />
+                ))}
+              </Rising>
             </View>
             <AppText
               variant="caption"
@@ -77,6 +81,12 @@ export function ColumnChart({ columns, height = 120 }: ColumnChartProps) {
       })}
     </View>
   );
+}
+
+/** Grows the column up from the baseline when it appears. */
+function Rising({ children }: { children: ReactNode }) {
+  const grow = useTween(1, 700);
+  return <View style={[styles.rising, { transform: [{ scaleY: grow }] }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -99,6 +109,11 @@ const styles = StyleSheet.create({
     gap: segmentGap,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+  },
+  rising: {
+    gap: 2,
+    justifyContent: 'flex-end',
+    transformOrigin: 'bottom',
   },
   segment: {
     alignSelf: 'stretch',
