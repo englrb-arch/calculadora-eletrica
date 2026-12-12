@@ -1,5 +1,7 @@
 // Public API of the gamification feature. Other features and the app import only from here.
 export { AchievementsOverview } from './components/AchievementsOverview';
+export { ChallengesCard } from './components/ChallengesCard';
+export { ScoreCard } from './components/ScoreCard';
 export { GameSettingsCard } from './components/GameSettingsCard';
 export { LevelCard } from './components/LevelCard';
 export { RechargeCelebration } from './components/RechargeCelebration';

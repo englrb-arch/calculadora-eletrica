@@ -14,6 +14,13 @@ import { useVehicle } from '@/features/vehicle';
 import { todayIsoDate } from '@/shared/lib/forms/dateInput';
 
 import { computeAchievements, monthsUnderBudget, type Achievement } from '../domain/achievements';
+import {
+  challengeXp,
+  completedChallenges,
+  monthChallenges,
+  type Challenge,
+} from '../domain/challenges';
+import { efficiencyScore, type EfficiencyScore } from '../domain/score';
 import { levelFor, totalXp, type Level, type ScoredRecharge } from '../domain/xp';
 import { useGameSettingsRepository, type GameSettings } from '../services/gameSettingsRepository';
 
@@ -42,6 +49,11 @@ export type GameProgress = {
   newAchievements: Achievement[];
   initialOdometerKm: number;
   recharges: readonly ScoredRecharge[];
+  /** This month's challenges. */
+  challenges: Challenge[];
+  /** Challenges met in closed months (each worth `challengeXp`). */
+  challengesDone: number;
+  score: EfficiencyScore | null;
 };
 
 /** Points, level and achievements, all computed from the records; null while loading. */
@@ -101,7 +113,15 @@ export function useGameProgress(): GameProgress | null {
             currentMonth: todayIsoDate().slice(0, 7),
           }),
   });
-  const xp = totalXp(recharges.data, expenses.data);
+  const today = todayIsoDate();
+  const challengeInput = {
+    initialOdometerKm: vehicle.data.initialOdometerKm,
+    recharges: recharges.data,
+    expenses: expenses.data,
+    budgetCents: vehicle.data.monthlyBudgetCents,
+  };
+  const challengesDone = completedChallenges(challengeInput, today);
+  const xp = totalXp(recharges.data, expenses.data) + challengesDone * challengeXp;
   const seen = new Set(settings.data.seenAchievements);
   return {
     settings: settings.data,
@@ -111,6 +131,14 @@ export function useGameProgress(): GameProgress | null {
     newAchievements: achievements.filter((item) => item.unlocked && !seen.has(item.id)),
     initialOdometerKm: vehicle.data.initialOdometerKm,
     recharges: recharges.data,
+    challenges: monthChallenges(challengeInput, today.slice(0, 7), today),
+    challengesDone,
+    score: efficiencyScore({
+      initialOdometerKm: vehicle.data.initialOdometerKm,
+      recharges: recharges.data,
+      today,
+      serviceOnTrack: service !== undefined && service.status !== 'overdue',
+    }),
   };
 }
 

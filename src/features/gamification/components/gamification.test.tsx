@@ -18,8 +18,10 @@ import {
   GameSettingsRepositoryProvider,
 } from '../services/gameSettingsRepository';
 import { AchievementsOverview } from './AchievementsOverview';
+import { ChallengesCard } from './ChallengesCard';
 import { LevelCard } from './LevelCard';
 import { RechargeCelebration } from './RechargeCelebration';
+import { ScoreCard } from './ScoreCard';
 
 const completeRecharge = {
   id: 'r1',
@@ -137,5 +139,49 @@ describe('AchievementsOverview', () => {
     expect(
       screen.getByLabelText(/^1\.000 km elétricos, bloqueada, 300 \/ 1\.000/),
     ).toBeOnTheScreen();
+  });
+});
+
+describe('ScoreCard and ChallengesCard', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const daysAgo = (days: number) =>
+    new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  const history = [
+    { ...completeRecharge, id: 'h1', date: daysAgo(70), odometerKm: 1300 },
+    { ...completeRecharge, id: 'h2', date: daysAgo(40), odometerKm: 1600 },
+    { ...completeRecharge, id: 'h3', date: daysAgo(5), odometerKm: 1900 },
+    { ...completeRecharge, id: 'h4', date: today, odometerKm: 2200 },
+  ];
+
+  it('grades efficiency on a meter with what makes the grade', async () => {
+    const { wrapper } = await setup({ saved: history });
+    await render(<ScoreCard />, { wrapper });
+
+    expect(await screen.findByLabelText(/^Nota de eficiência \d+ de 100: /)).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'O que compõe a nota' }));
+    // All recent recharges have complete data: full points there.
+    expect(screen.getByLabelText('Dados completos, 20 / 20')).toBeOnTheScreen();
+  });
+
+  it('lists the month challenges with their progress', async () => {
+    const { wrapper } = await setup({ saved: history });
+    await render(<ChallengesCard />, { wrapper });
+
+    expect(await screen.findByRole('header', { name: 'Desafios do mês' })).toBeOnTheScreen();
+    expect(screen.getByLabelText(/das recargas em casa, /)).toBeOnTheScreen();
+  });
+
+  it('stays hidden with game mode off', async () => {
+    const { wrapper } = await setup({ enabled: false, saved: history });
+    await render(
+      <>
+        <ScoreCard />
+        <ChallengesCard />
+      </>,
+      { wrapper },
+    );
+
+    expect(screen.queryByText('Desafios do mês')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Nota de eficiência')).not.toBeOnTheScreen();
   });
 });

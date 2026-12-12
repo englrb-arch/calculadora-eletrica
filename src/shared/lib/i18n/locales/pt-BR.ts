@@ -483,7 +483,7 @@ export const ptBR = {
     unlockedShort: 'Conquistada',
     locked: 'bloqueada, {{progress}}',
     howToEarn:
-      'XP vem dos seus registros: 10 por recarga, +10 com a % da bateria, +10 com km e consumo do painel, +5 com o uso marcado, +5 com tipo e tempo de carga, e 5 por gasto. Dados completos deixam os números mais precisos.',
+      'XP vem dos seus registros: 10 por recarga, +10 com a % da bateria, +10 com km e consumo do painel, +5 com o uso marcado, +5 com tipo e tempo de carga, 5 por gasto e 25 por desafio do mês concluído. Dados completos deixam os números mais precisos.',
     parts: {
       base: 'recarga',
       battery: '% bateria',
@@ -502,6 +502,54 @@ export const ptBR = {
       unlocked_one: 'Nova conquista!',
       unlocked_other: 'Novas conquistas!',
       continue: 'Continuar',
+    },
+    score: {
+      title: 'Nota de eficiência',
+      label: 'Nota de eficiência {{total}} de 100: {{grade}}',
+      grades: {
+        excellent: 'Excelente',
+        great: 'Muito boa',
+        good: 'Boa',
+        improve: 'Pode melhorar',
+      },
+      breakdown: 'O que compõe a nota',
+      parts: {
+        consumption: 'Consumo vs. sua média',
+        price: 'Preço do kWh vs. o mais barato',
+        data: 'Dados completos',
+        upToDate: 'Registros e revisão em dia',
+      },
+      tips: {
+        consumption:
+          'Dica: seu consumo está acima da sua média. Pneus calibrados e menos ar-condicionado ajudam.',
+        price: 'Dica: carregue mais onde o kWh é mais barato (normalmente em casa).',
+        data: 'Dica: informe a % da bateria e os km e consumo do painel nas recargas.',
+        upToDate: 'Dica: registre as recargas em dia e cadastre a próxima revisão.',
+      },
+      note: 'Últimos 30 dias comparados ao seu próprio histórico. Consumo igual à sua média vale metade; 15% melhor vale tudo.',
+    },
+    challenges: {
+      title: 'Desafios do mês',
+      reward: '+{{xp}} XP cada',
+      waiting: 'Registre mais recargas este mês para medir',
+      kinds: {
+        spend: 'Gastar até {{target}}',
+        consumption: 'Consumo até {{target}} kWh/100km',
+        homeShare: '{{target}} das recargas em casa',
+        completeData: 'Todas as recargas com dados completos',
+      },
+      status: {
+        spend: {
+          ok: '{{value}} até agora · no ritmo',
+          notYet: '{{value}} até agora · acima do ritmo',
+        },
+        consumption: {
+          ok: '{{value}} agora · cumprindo!',
+          notYet: '{{value}} agora · falta pouco',
+        },
+        homeShare: { ok: '{{value}} agora · cumprindo!', notYet: '{{value}} agora' },
+        completeData: { ok: '{{value}} completas · cumprindo!', notYet: '{{value}} completas' },
+      },
     },
     settings: {
       title: 'Modo jogo',

@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import { DashboardOverview } from '@/features/dashboard';
-import { LevelCard } from '@/features/gamification';
+import { ChallengesCard, LevelCard, ScoreCard } from '@/features/gamification';
 import { RemindersDashboard } from '@/features/reminders';
 import { ScrollScreen } from '@/shared/ui';
 
@@ -15,7 +15,9 @@ export default function DashboardScreen() {
         onOpenSettings={() => router.navigate('/settings')}
         alerts={
           <>
+            <ScoreCard />
             <LevelCard onOpenAchievements={() => router.navigate('/achievements')} />
+            <ChallengesCard />
             <RemindersDashboard
               onOpen={() => router.navigate('/expenses/reminders')}
               onAdd={() => router.navigate('/expenses/reminders/new')}

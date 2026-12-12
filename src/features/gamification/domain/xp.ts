@@ -1,19 +1,7 @@
-/** Only what the points need, so the game doesn't depend on other features' models. */
-export type ScoredRecharge = {
-  id: string;
-  date: string;
-  odometerKm: number;
-  energyKwh: number;
-  costCents: number;
-  location?: string;
-  startPercent?: number;
-  endPercent?: number;
-  usage?: string;
-  panelDistanceKm?: number;
-  panelConsumptionKwhPer100Km?: number;
-  chargerType?: string;
-  durationMinutes?: number;
-};
+import type { RechargeEntry } from '@/features/dashboard/model';
+
+/** A recharge as the game sees it: the dashboard's calculation fields plus its id. */
+export type ScoredRecharge = RechargeEntry & { id: string };
 
 export type ScoredExpense = { date: string; amountCents: number };
 

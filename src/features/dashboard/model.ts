@@ -6,4 +6,4 @@ export {
   compareWithCombustion,
   type CombustionReference,
 } from './domain/combustion';
-export { computeSummary, computeUsageBreakdown } from './domain/metrics';
+export { computeSummary, computeUsageBreakdown, type RechargeEntry } from './domain/metrics';

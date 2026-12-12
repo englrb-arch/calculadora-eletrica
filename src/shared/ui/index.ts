@@ -5,6 +5,7 @@ export { BarCompare, type BarCompareRow } from './charts/BarCompare';
 export { Card } from './Card';
 export { Confetti } from './Confetti';
 export { ColumnChart, type Column, type ColumnSegment } from './charts/ColumnChart';
+export { Gauge, type GaugeProps } from './charts/Gauge';
 export { Ring, type RingProps } from './charts/Ring';
 export { ConfirmDeleteButton, type ConfirmDeleteButtonProps } from './ConfirmDeleteButton';
 export { ChoiceChips, type ChoiceChipsProps, type ChoiceOption } from './ChoiceChips';
