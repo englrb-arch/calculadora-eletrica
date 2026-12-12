@@ -521,10 +521,10 @@ export const ptBR = {
       },
       tips: {
         consumption:
-          'Dica: seu consumo está acima da sua média. Pneus calibrados e menos ar-condicionado ajudam.',
-        price: 'Dica: carregue mais onde o kWh é mais barato (normalmente em casa).',
-        data: 'Dica: informe a % da bateria e os km e consumo do painel nas recargas.',
-        upToDate: 'Dica: registre as recargas em dia e cadastre a próxima revisão.',
+          'Para subir a nota: gastar menos kWh/100km que a sua média vale mais pontos. Pneus calibrados e menos ar-condicionado ajudam.',
+        price: 'Para subir a nota: carregue mais onde o kWh é mais barato (normalmente em casa).',
+        data: 'Para subir a nota: informe a % da bateria e os km e consumo do painel nas recargas.',
+        upToDate: 'Para subir a nota: registre as recargas em dia e cadastre a próxima revisão.',
       },
       note: 'Últimos 30 dias comparados ao seu próprio histórico. Consumo igual à sua média vale metade; 15% melhor vale tudo.',
     },
