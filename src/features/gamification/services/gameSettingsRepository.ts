@@ -7,6 +7,8 @@ const gameSettingsSchema = z.object({
   enabled: z.boolean(),
   /** Achievements already celebrated, so each one is shown once. */
   seenAchievements: z.array(z.string()),
+  /** The latest month whose recap was opened (YYYY-MM). */
+  lastRecapSeen: z.string().optional(),
 });
 
 export type GameSettings = z.infer<typeof gameSettingsSchema>;

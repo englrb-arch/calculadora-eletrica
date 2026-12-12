@@ -95,6 +95,14 @@ export default function RootLayout() {
           options={{ title: t('tabs.settings'), tabBarIcon: tabIcon('cog') }}
         />
         <Tabs.Screen
+          name="recap"
+          options={{
+            title: t('game.recap.title'),
+            tabBarItemStyle: { display: 'none' },
+            tabBarButton: () => null,
+          }}
+        />
+        <Tabs.Screen
           name="achievements"
           // A screen without a tab button: opened from the dashboard's level card.
           options={{

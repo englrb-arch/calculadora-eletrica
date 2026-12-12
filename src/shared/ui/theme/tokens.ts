@@ -67,6 +67,14 @@ export const colorScheme: 'light' | 'dark' =
 
 export const colors: Record<ColorToken, string> = colorScheme === 'dark' ? darkColors : lightColors;
 
+/**
+ * Backgrounds of the monthly recap stories, the same in light and dark mode: each keeps white text
+ * above 4.5:1.
+ */
+export const storyBackgrounds = ['#0b4fa8', '#146c2e', '#0b5d73', '#8a4500', '#4b2a9a'] as const;
+export const storyText = '#ffffff';
+export const storyTrack = 'rgba(255,255,255,0.35)';
+
 export const spacing = {
   xs: 4,
   sm: 8,

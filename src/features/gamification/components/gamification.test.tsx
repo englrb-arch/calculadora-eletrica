@@ -20,6 +20,8 @@ import {
 import { AchievementsOverview } from './AchievementsOverview';
 import { ChallengesCard } from './ChallengesCard';
 import { LevelCard } from './LevelCard';
+import { RecapBanner } from './RecapBanner';
+import { RecapStories } from './RecapStories';
 import { RechargeCelebration } from './RechargeCelebration';
 import { ScoreCard } from './ScoreCard';
 
@@ -183,5 +185,43 @@ describe('ScoreCard and ChallengesCard', () => {
 
     expect(screen.queryByText('Desafios do mês')).not.toBeOnTheScreen();
     expect(screen.queryByText('Nota de eficiência')).not.toBeOnTheScreen();
+  });
+});
+
+describe('Monthly recap', () => {
+  const lastMonth = (() => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
+      .toISOString()
+      .slice(0, 7);
+  })();
+  const saved = [
+    { ...completeRecharge, id: 'm1', date: `${lastMonth}-05`, odometerKm: 1300 },
+    { ...completeRecharge, id: 'm2', date: `${lastMonth}-20`, odometerKm: 1700, costCents: 3000 },
+  ];
+
+  it('announces last month until it is opened', async () => {
+    const onOpen = jest.fn();
+    const { wrapper } = await setup({ saved });
+    await render(<RecapBanner onOpen={onOpen} />, { wrapper });
+
+    await userEvent
+      .setup()
+      .press(await screen.findByRole('button', { name: /^Sua retrospectiva de / }));
+    expect(onOpen).toHaveBeenCalledWith(lastMonth);
+  });
+
+  it('tells the month in cards that advance with a tap and marks it seen', async () => {
+    const { repositories, wrapper } = await setup({ saved });
+    await render(<RecapStories month={lastMonth} onClose={jest.fn()} />, { wrapper });
+    const user = userEvent.setup();
+
+    const first = await screen.findByRole('button', { name: /700 km elétricos/ });
+    expect(first).toBeOnTheScreen();
+    await user.press(first);
+    expect(
+      await screen.findByRole('button', { name: /^Você gastou\. R\$\s57,00/ }),
+    ).toBeOnTheScreen();
+    expect((await repositories.game.get()).lastRecapSeen).toBe(lastMonth);
   });
 });

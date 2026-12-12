@@ -1,20 +1,23 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatNumber } from '@/shared/lib/format';
 import { AppText, Card, colors, Confetti, LoadingState, spacing } from '@/shared/ui';
 
 import { levelThresholds } from '../domain/xp';
 import { useGameProgress, useMarkAchievementsSeen } from '../hooks/useGame';
+import { monthName, useRecapData } from '../hooks/useRecap';
 import { AchievementBadge } from './AchievementBadge';
 import { LevelBadge } from './LevelBadge';
 import { levelName } from './levelName';
 
 /** Level path and the medal gallery; marks new medals as seen after showing them. */
-export function AchievementsOverview() {
+export function AchievementsOverview({ onOpenRecap }: { onOpenRecap?: (month: string) => void }) {
   const { t } = useTranslation();
   const game = useGameProgress();
+  const recaps = useRecapData();
   const markSeen = useMarkAchievementsSeen();
 
   // New medals stay highlighted while the screen is open and count as seen once it closes.
@@ -81,6 +84,31 @@ export function AchievementsOverview() {
           />
         ))}
       </View>
+      {onOpenRecap && recaps && recaps.months.length > 0 && (
+        <>
+          <AppText variant="subtitle" accessibilityRole="header">
+            {t('game.recap.listTitle')}
+          </AppText>
+          <Card>
+            {recaps.months.map((month) => (
+              <Pressable
+                key={month}
+                accessibilityRole="button"
+                accessibilityLabel={t('game.recap.open', { month: monthName(month) })}
+                onPress={() => onOpenRecap(month)}
+                style={({ pressed }) => [styles.recapRow, pressed && styles.pressed]}>
+                <MaterialCommunityIcons
+                  name="play-circle-outline"
+                  size={22}
+                  color={colors.primary}
+                />
+                <AppText style={styles.recapText}>{monthName(month)}</AppText>
+                <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textMuted} />
+              </Pressable>
+            ))}
+          </Card>
+        </>
+      )}
       {freshIds.size > 0 && <Confetti />}
     </View>
   );
@@ -116,6 +144,19 @@ const styles = StyleSheet.create({
   },
   regular: {
     fontWeight: '400',
+  },
+  recapRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 44,
+  },
+  recapText: {
+    flex: 1,
+    textTransform: 'capitalize',
+  },
+  pressed: {
+    opacity: 0.6,
   },
   grid: {
     flexDirection: 'row',

@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import { DashboardOverview } from '@/features/dashboard';
-import { ChallengesCard, LevelCard, ScoreCard } from '@/features/gamification';
+import { ChallengesCard, LevelCard, RecapBanner, ScoreCard } from '@/features/gamification';
 import { RemindersDashboard } from '@/features/reminders';
 import { ScrollScreen } from '@/shared/ui';
 
@@ -15,6 +15,9 @@ export default function DashboardScreen() {
         onOpenSettings={() => router.navigate('/settings')}
         alerts={
           <>
+            <RecapBanner
+              onOpen={(month) => router.navigate({ pathname: '/recap', params: { month } })}
+            />
             <ScoreCard />
             <LevelCard onOpenAchievements={() => router.navigate('/achievements')} />
             <ChallengesCard />
