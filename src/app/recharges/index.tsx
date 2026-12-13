@@ -9,6 +9,7 @@ export default function RechargesScreen() {
       onAdd={() => router.push('/recharges/new')}
       onSelect={(id) => router.push({ pathname: '/recharges/[id]', params: { id } })}
       onSetupVehicle={() => router.navigate('/settings')}
+      onOpenTimer={() => router.push('/recharges/timer')}
     />
   );
 }

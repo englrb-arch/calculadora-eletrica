@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
 import { useVehicle, VehicleRequiredState } from '@/features/vehicle';
 import { Button, EmptyState, ErrorState, LoadingState, spacing } from '@/shared/ui';
@@ -12,10 +12,17 @@ export type RechargesOverviewProps = {
   onAdd: () => void;
   onSelect: (id: string) => void;
   onSetupVehicle: () => void;
+  /** Opens the "when does the charge end" calculator. */
+  onOpenTimer?: () => void;
 };
 
 /** The recharge history, or what to do first when there is none. */
-export function RechargesOverview({ onAdd, onSelect, onSetupVehicle }: RechargesOverviewProps) {
+export function RechargesOverview({
+  onAdd,
+  onSelect,
+  onSetupVehicle,
+  onOpenTimer,
+}: RechargesOverviewProps) {
   const { t } = useTranslation();
   const vehicle = useVehicle();
   const recharges = useRecharges();
@@ -48,13 +55,23 @@ export function RechargesOverview({ onAdd, onSelect, onSetupVehicle }: Recharges
       data={sortNewestFirst(recharges.data)}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <RechargeListItem recharge={item} onPress={onSelect} />}
-      ListHeaderComponent={<Button label={t('recharges.add')} onPress={onAdd} />}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <Button label={t('recharges.add')} onPress={onAdd} />
+          {onOpenTimer && (
+            <Button label={t('chargeTimer.open')} variant="secondary" onPress={onOpenTimer} />
+          )}
+        </View>
+      }
       contentContainerStyle={styles.list}
     />
   );
 }
 
 const styles = StyleSheet.create({
+  header: {
+    gap: spacing.sm,
+  },
   list: {
     gap: spacing.sm,
     padding: spacing.md,

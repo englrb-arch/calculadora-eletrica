@@ -73,6 +73,11 @@ export const colors: Record<ColorToken, string> = colorScheme === 'dark' ? darkC
  */
 export const storyBackgrounds = ['#0b4fa8', '#146c2e', '#0b5d73', '#8a4500', '#4b2a9a'] as const;
 export const storyText = '#ffffff';
+
+/** The charge timer's digital clock: green LED digits on a dark panel, in both themes. */
+export const clockPanel = '#0b1410';
+export const clockDigits = '#4dff9a';
+export const clockGlow = 'rgba(77,255,154,0.55)';
 export const storyTrack = 'rgba(255,255,255,0.35)';
 
 export const spacing = {

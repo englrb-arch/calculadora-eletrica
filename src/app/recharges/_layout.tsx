@@ -17,6 +17,7 @@ export default function RechargesLayout() {
       <Stack.Screen name="index" options={{ title: t('tabs.recharges') }} />
       <Stack.Screen name="new" options={{ title: t('recharges.newTitle') }} />
       <Stack.Screen name="[id]" options={{ title: t('recharges.editTitle') }} />
+      <Stack.Screen name="timer" options={{ title: t('chargeTimer.title') }} />
     </Stack>
   );
 }
