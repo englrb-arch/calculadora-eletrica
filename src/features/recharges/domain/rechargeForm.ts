@@ -24,6 +24,7 @@ import {
   type ChargeLocation,
   type Recharge,
 } from './recharge';
+import type { RechargeHabits } from './habits';
 import { chargerTypes, formatDuration, parseDurationInput } from './session';
 import { rechargeUsages } from './usage';
 
@@ -182,26 +183,38 @@ export function toRechargeFormInput(
   homePriceCentsPerKwh?: number,
   /** Starts a new recharge at the last known odometer, ready to be updated. */
   lastOdometerKm?: number,
+  /** What the user usually does, to fill the new recharge with it. */
+  habits?: RechargeHabits,
 ): RechargeFormInput {
   if (recharge === null) {
+    // Where the user charged last (a free recharge isn't assumed again).
+    const location =
+      habits?.lastLocation && habits.lastLocation !== 'free' ? habits.lastLocation : 'home';
     // With the home tariff known, a home recharge only needs the energy.
-    const tariff = homePriceCentsPerKwh === undefined ? '' : formatUnitPrice(homePriceCentsPerKwh);
+    const tariff =
+      location === 'home' && homePriceCentsPerKwh !== undefined
+        ? formatUnitPrice(homePriceCentsPerKwh)
+        : '';
     return {
       date: formatDate(today),
-      location: 'home',
+      location,
       energyMode: lastEnergyMode,
       energyKwh: '',
       costMode: tariff || lastEnergyMode === 'battery' ? 'perKwh' : 'total',
       cost: tariff,
       odometerKm: lastOdometerKm === undefined ? '' : String(lastOdometerKm),
       startPercent: '',
-      endPercent: '',
+      // Charging by battery %, the target is usually the same as last time.
+      endPercent:
+        lastEnergyMode === 'battery' && habits?.lastEndPercent !== undefined
+          ? String(habits.lastEndPercent)
+          : '',
       usage: '',
       panelDistanceKm: '',
       panelConsumptionKwhPer100Km: '',
       panelAverageSpeedKmh: '',
       panelAcPercent: '',
-      chargerType: '',
+      chargerType: habits?.chargerTypeByLocation[location] ?? '',
       durationMinutes: '',
       stationName: '',
     };

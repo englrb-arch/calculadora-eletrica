@@ -17,6 +17,7 @@ import {
 
 import { measureChargingLoss } from '../domain/chargingLoss';
 import type { Recharge } from '../domain/recharge';
+import { learnHabits } from '../domain/habits';
 import { previousOdometerKm, validateOdometerReading } from '../domain/odometer';
 import { formatDuration } from '../domain/session';
 import {
@@ -78,6 +79,8 @@ export function RechargeEditor({
   }
 
   const [lastRecharge] = sortNewestFirst(recharges.data);
+  // Learned from the other recharges, to fill the usual values.
+  const habits = learnHabits(recharges.data.filter((item) => item.id !== existing?.id));
   const previousKm = previousOdometerKm(recharges.data, currentVehicle.initialOdometerKm, existing);
 
   const checkOdometer = (values: RechargeFormValues) => {
@@ -109,10 +112,12 @@ export function RechargeEditor({
             lastRecharge ? energyModeOf(lastRecharge) : undefined,
             currentVehicle.homePriceCentsPerKwh,
             previousKm,
+            habits,
           ),
           existing ? undefined : draft,
         )}
         previousOdometerKm={previousKm}
+        habits={habits}
         homePriceCentsPerKwh={currentVehicle.homePriceCentsPerKwh}
         battery={{
           capacityKwh: currentVehicle.batteryCapacityKwh,

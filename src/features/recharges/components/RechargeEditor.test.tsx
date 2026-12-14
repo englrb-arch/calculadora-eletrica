@@ -355,4 +355,50 @@ describe('RechargeEditor', () => {
     expect(screen.getByLabelText('Tempo de carga')).toHaveDisplayValue('13h06');
     expect(screen.getByRole('radio', { name: 'Pela % da bateria' })).toBeChecked();
   });
+
+  it('fills a new recharge with the usual location, charger, station and price', async () => {
+    const atStation: Recharge = {
+      ...existing,
+      id: 'p1',
+      location: 'public',
+      chargerType: 'dc',
+      stationName: 'Shopping',
+      energyKwh: 20,
+      costCents: 3640,
+    };
+    const { user } = await renderEditor({ recharges: [atStation] });
+
+    // Where and how the last recharge was made.
+    expect(screen.getByRole('radio', { name: 'Posto' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'DC (rápido)' })).toBeChecked();
+
+    await user.press(screen.getByRole('button', { name: 'Usar o posto Shopping' }));
+    expect(screen.getByLabelText('Nome do posto ou carregador')).toHaveDisplayValue('Shopping');
+
+    // R$ 36,40 for 20 kWh = R$ 1,82/kWh.
+    await user.press(
+      screen.getByRole('button', { name: /^Usar o último preço daqui: R\$\s1,82\/kWh$/ }),
+    );
+    expect(screen.getByRole('radio', { name: 'Preço por kWh' })).toBeChecked();
+    expect(screen.getByLabelText('Preço por kWh (R$)')).toHaveDisplayValue('1,82');
+  });
+
+  it('switches the charger type with the location', async () => {
+    const recharges: Recharge[] = [
+      { ...existing, id: 'h1', date: '2026-11-01', chargerType: 'ac' },
+      {
+        ...existing,
+        id: 'p1',
+        date: '2026-11-10',
+        odometerKm: 15300,
+        location: 'public',
+        chargerType: 'dc',
+      },
+    ];
+    const { user } = await renderEditor({ recharges });
+
+    expect(screen.getByRole('radio', { name: 'DC (rápido)' })).toBeChecked();
+    await user.press(screen.getByRole('radio', { name: 'Casa' }));
+    expect(screen.getByRole('radio', { name: 'AC (lento)' })).toBeChecked();
+  });
 });

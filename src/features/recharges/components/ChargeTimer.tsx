@@ -21,6 +21,8 @@ import {
 } from '@/shared/ui';
 
 import { energyFromBatteryPercent } from '../domain/batteryEnergy';
+import { learnHabits } from '../domain/habits';
+import { useRecharges } from '../hooks/useRecharges';
 import {
   calendarDaysBetween,
   chargeEnd,
@@ -56,7 +58,11 @@ export function ChargeTimer({ getNow = () => new Date(), onRegister }: ChargeTim
   const [hours, setHours] = useState('');
   const [minutes, setMinutes] = useState('');
   const [percent, setPercent] = useState('');
-  const [target, setTarget] = useState('100');
+  // Until typed, the target is where the user usually stops charging.
+  const recharges = useRecharges();
+  const usualTarget = learnHabits(recharges.data ?? []).lastEndPercent ?? 100;
+  const [typedTarget, setTarget] = useState<string | null>(null);
+  const target = typedTarget ?? String(usualTarget);
   const [mode, setMode] = useState<'end' | 'stopAt'>('end');
   const [stopAt, setStopAt] = useState('');
   const [power, setPower] = useState('');

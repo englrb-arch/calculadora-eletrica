@@ -75,3 +75,10 @@ describe('sortByDateNewestFirst', () => {
     expect(sorted.map((item) => item.id)).toEqual(['b', 'a']);
   });
 });
+
+describe('toExpenseFormInput, last category', () => {
+  it('starts a new expense in the category used last', () => {
+    expect(toExpenseFormInput(null, '2026-12-14', 'insurance').category).toBe('insurance');
+    expect(toExpenseFormInput(null, '2026-12-14').category).toBe('maintenance');
+  });
+});

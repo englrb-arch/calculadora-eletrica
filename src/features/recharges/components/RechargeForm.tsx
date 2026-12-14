@@ -2,18 +2,29 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { PanelPhotoButton } from '@/features/panelPhoto';
-import { formatNumber } from '@/shared/lib/format';
+import { formatCurrency, formatNumber } from '@/shared/lib/format';
 import { maskDateInput } from '@/shared/lib/forms/dateInput';
 import { parseDecimalInput, parseIntegerInput } from '@/shared/lib/forms/numberInput';
-import { AppText, Button, Card, spacing, TextField, type ChoiceOption } from '@/shared/ui';
+import {
+  AppText,
+  Button,
+  Card,
+  colors,
+  minTouchSize,
+  spacing,
+  TextField,
+  type ChoiceOption,
+} from '@/shared/ui';
 import { FormChoiceChips } from '@/shared/ui/form/FormChoiceChips';
 import { FormTextField } from '@/shared/ui/form/FormTextField';
 import { translatedErrorType } from '@/shared/ui/form/useFieldErrorText';
 
 import { energyFromBatteryPercent } from '../domain/batteryEnergy';
+import { lastPriceFor, type RechargeHabits } from '../domain/habits';
 import { chargeLocations, type ChargeLocation } from '../domain/recharge';
 import {
   batteryLossFor,
@@ -34,6 +45,8 @@ export type RechargeFormProps = {
   defaultValues: RechargeFormInput;
   /** Odometer of the recharge before this one; lets the user type the km driven instead. */
   previousOdometerKm?: number;
+  /** What the user usually does: suggestions for the charger type, station and price. */
+  habits?: RechargeHabits;
   /** Price per kWh at home, from Settings; fills the cost when the location is home. */
   homePriceCentsPerKwh?: number;
   /** The vehicle's battery, used to estimate kWh from the battery percentage. */
@@ -47,6 +60,7 @@ export type RechargeFormProps = {
 export function RechargeForm({
   defaultValues,
   previousOdometerKm,
+  habits,
   homePriceCentsPerKwh,
   battery,
   submitting,
@@ -84,6 +98,27 @@ export function RechargeForm({
       setValue('cost', '');
     }
   }, [location, tariff, getValues, setValue]);
+
+  // The charger type follows the location (home is usually AC), unless the user picked another.
+  const lastTypeLocation = useRef(location);
+  useEffect(() => {
+    if (!habits || lastTypeLocation.current === location) return;
+    const before = habits.chargerTypeByLocation[lastTypeLocation.current] ?? '';
+    lastTypeLocation.current = location;
+    if (getValues('chargerType') === before) {
+      setValue('chargerType', habits.chargerTypeByLocation[location] ?? '');
+    }
+  }, [location, habits, getValues, setValue]);
+
+  const stationName = useWatch({ control, name: 'stationName' });
+  const knownStations = (habits?.stationsByLocation[location] ?? []).filter(
+    (name) => name.toLocaleLowerCase('pt-BR') !== stationName.trim().toLocaleLowerCase('pt-BR'),
+  );
+  const lastPrice =
+    habits && location !== 'home' && location !== 'free'
+      ? lastPriceFor(habits, location, stationName)
+      : undefined;
+  const lastPriceText = lastPrice === undefined ? null : formatUnitPrice(lastPrice);
 
   // Chargers that don't show kWh rarely show the total either: price per kWh is the natural input.
   useEffect(() => {
@@ -170,6 +205,18 @@ export function RechargeForm({
           hint={t('recharges.fields.stationHint')}
         />
       )}
+      {location !== 'home' && knownStations.length > 0 && (
+        <View style={styles.chips}>
+          {knownStations.map((name) => (
+            <SuggestionChip
+              key={name}
+              label={name}
+              accessibilityLabel={t('recharges.fields.useStation', { name })}
+              onPress={() => setValue('stationName', name, { shouldDirty: true })}
+            />
+          ))}
+        </View>
+      )}
       <FormChoiceChips
         control={control}
         name="energyMode"
@@ -233,6 +280,17 @@ export function RechargeForm({
               placeholder={t('recharges.fields.costPerKwhPlaceholder')}
               hint={tariffApplied ? t('recharges.fields.homeTariffApplied') : undefined}
               inputMode="decimal"
+            />
+          )}
+          {lastPriceText !== null && !(costMode === 'perKwh' && cost === lastPriceText) && (
+            <SuggestionChip
+              label={t('recharges.fields.useLastPrice', {
+                price: formatCurrency(lastPrice ?? 0),
+              })}
+              onPress={() => {
+                setValue('costMode', 'perKwh');
+                setValue('cost', lastPriceText, { shouldValidate: true, shouldDirty: true });
+              }}
             />
           )}
         </>
@@ -439,6 +497,30 @@ function OdometerFields({
   );
 }
 
+/** A tappable suggestion that fills a field with something used before. */
+function SuggestionChip({
+  label,
+  accessibilityLabel,
+  onPress,
+}: {
+  label: string;
+  accessibilityLabel?: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.suggestion, pressed && styles.suggestionPressed]}>
+      <MaterialCommunityIcons name="history" size={16} color={colors.primary} />
+      <AppText variant="caption" color="primary">
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
 /** Shows, as the user types, how the battery percentage becomes kWh. */
 function BatteryEnergyPreview({
   control,
@@ -506,6 +588,25 @@ const styles = StyleSheet.create({
   },
   odometer: {
     gap: spacing.xs,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginTop: -spacing.sm,
+  },
+  suggestion: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    minHeight: minTouchSize - 8,
+    paddingHorizontal: spacing.md,
+    borderRadius: 999,
+    backgroundColor: colors.primarySoft,
+  },
+  suggestionPressed: {
+    opacity: 0.7,
   },
   row: {
     flexDirection: 'row',

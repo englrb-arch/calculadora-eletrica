@@ -88,3 +88,26 @@ describe('ChargeTimer, battery at a time', () => {
     ).toBeOnTheScreen();
   });
 });
+
+describe('ChargeTimer, usual target', () => {
+  it('starts the target at the level the user usually stops at', async () => {
+    const { wrapper } = await setupRecharges({
+      recharges: [
+        {
+          id: 'r1',
+          vehicleId: 'v1',
+          date: '2026-12-01',
+          location: 'home',
+          energyKwh: 20,
+          costCents: 1800,
+          odometerKm: 15200,
+          startPercent: 30,
+          endPercent: 80,
+        },
+      ],
+    });
+    await render(<ChargeTimer getNow={getNow} />, { wrapper });
+
+    expect(await screen.findByDisplayValue('80')).toBeOnTheScreen();
+  });
+});

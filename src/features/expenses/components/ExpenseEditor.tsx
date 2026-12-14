@@ -13,7 +13,12 @@ import {
   spacing,
 } from '@/shared/ui';
 
-import { toExpense, toExpenseFormInput, type ExpenseFormValues } from '../domain/expenseForm';
+import {
+  sortByDateNewestFirst,
+  toExpense,
+  toExpenseFormInput,
+  type ExpenseFormValues,
+} from '../domain/expenseForm';
 import { useDeleteExpense, useExpenses, useSaveExpense } from '../hooks/useExpenses';
 import { ExpenseForm } from './ExpenseForm';
 
@@ -60,7 +65,11 @@ export function ExpenseEditor({ expenseId, onDone }: ExpenseEditorProps) {
   return (
     <View style={styles.container}>
       <ExpenseForm
-        defaultValues={toExpenseFormInput(existing ?? null, todayIsoDate())}
+        defaultValues={toExpenseFormInput(
+          existing ?? null,
+          todayIsoDate(),
+          sortByDateNewestFirst(expenses.data)[0]?.category,
+        )}
         submitting={save.isPending}
         onSubmit={handleSubmit}
       />

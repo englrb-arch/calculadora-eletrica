@@ -29,10 +29,15 @@ export type ExpenseFormInput = z.input<typeof expenseFormSchema>;
 /** What a valid form produces. */
 export type ExpenseFormValues = z.output<typeof expenseFormSchema>;
 
-export function toExpenseFormInput(expense: Expense | null, today: string): ExpenseFormInput {
+export function toExpenseFormInput(
+  expense: Expense | null,
+  today: string,
+  /** A new expense starts in the category used last. */
+  lastCategory?: Expense['category'],
+): ExpenseFormInput {
   return {
     date: formatDate(expense?.date ?? today),
-    category: expense?.category ?? 'maintenance',
+    category: expense?.category ?? lastCategory ?? 'maintenance',
     amount: expense ? formatMoneyInput(expense.amountCents) : '',
     description: expense?.description ?? '',
   };

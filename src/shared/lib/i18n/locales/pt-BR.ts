@@ -376,6 +376,8 @@ export const ptBR = {
       station: 'Nome do posto ou carregador',
       stationPlaceholder: 'Ex.: Eletroposto Shopping',
       stationHint: 'Opcional. Compara o preço entre postos no Painel.',
+      useStation: 'Usar o posto {{name}}',
+      useLastPrice: 'Usar o último preço daqui: {{price}}/kWh',
       sessionTitle: 'Sessão de recarga',
       sessionIntro: 'Opcional. Mostra a velocidade do carregador e quanto você paga pela rapidez.',
       chargerType: 'Tipo de carregador',
