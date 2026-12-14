@@ -192,15 +192,21 @@ export function DashboardOverview({
   const payback =
     difference && reference.data && firstRecordDate && allSummary.distanceKm > 0
       ? computePayback({
-          savedCents: compareWithCombustion({
+          trackedCents: compareWithCombustion({
             distanceKm: allSummary.distanceKm,
             cityKm: allKm('city'),
             highwayKm: allKm('highway'),
-            electricCostCents: allSummary.energyCostCents,
+            // Energy of the km driven (the starting-point recharge isn't one of them).
+            electricCostCents: (allSummary.energyCostPerKmCents ?? 0) * allSummary.distanceKm,
             reference: reference.data,
           }).savingsCents,
+          trackedKm: allSummary.distanceKm,
           differenceCents: difference,
           days: daysInclusive(firstRecordDate, today),
+          preAppKm: Math.max(
+            0,
+            vehicle.data.initialOdometerKm - (reference.data.purchaseOdometerKm ?? 0),
+          ),
         })
       : null;
 

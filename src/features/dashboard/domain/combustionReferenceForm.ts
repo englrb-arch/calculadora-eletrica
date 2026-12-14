@@ -4,6 +4,7 @@ import { decimalField, moneyField, optionalDecimalField } from '@/shared/lib/for
 import {
   formatDecimalInput,
   formatMoneyInput,
+  parseIntegerInput,
   parseMoneyInput,
 } from '@/shared/lib/forms/numberInput';
 
@@ -29,14 +30,28 @@ export const combustionReferenceFormSchema = z
         }
         return cents;
       }),
+    purchaseOdometer: z
+      .string()
+      .trim()
+      .transform((text, ctx) => {
+        if (text === '') return undefined;
+        const km = parseIntegerInput(text);
+        if (km === null) {
+          ctx.addIssue({ code: 'custom', message: 'validation.invalidWholeNumber' });
+          return z.NEVER;
+        }
+        return km;
+      }),
   })
-  .transform(({ fuelPricePerLiter, kmPerLiterCity, kmPerLiter, carPriceDifference }) =>
-    combustionReferenceSchema.parse({
-      fuelPriceCentsPerLiter: fuelPricePerLiter,
-      kmPerLiter,
-      ...(kmPerLiterCity !== undefined && { kmPerLiterCity }),
-      ...(carPriceDifference !== undefined && { carPriceDifferenceCents: carPriceDifference }),
-    }),
+  .transform(
+    ({ fuelPricePerLiter, kmPerLiterCity, kmPerLiter, carPriceDifference, purchaseOdometer }) =>
+      combustionReferenceSchema.parse({
+        fuelPriceCentsPerLiter: fuelPricePerLiter,
+        kmPerLiter,
+        ...(kmPerLiterCity !== undefined && { kmPerLiterCity }),
+        ...(carPriceDifference !== undefined && { carPriceDifferenceCents: carPriceDifference }),
+        ...(purchaseOdometer !== undefined && { purchaseOdometerKm: purchaseOdometer }),
+      }),
   );
 
 export type CombustionReferenceFormInput = z.input<typeof combustionReferenceFormSchema>;
@@ -51,5 +66,6 @@ export function toCombustionReferenceFormInput(
     carPriceDifference: reference?.carPriceDifferenceCents
       ? formatMoneyInput(reference.carPriceDifferenceCents)
       : '',
+    purchaseOdometer: reference?.purchaseOdometerKm?.toString() ?? '',
   };
 }

@@ -8,6 +8,8 @@ export const combustionReferenceSchema = z.object({
   kmPerLiterCity: z.number().positive().max(100).optional(),
   /** How much more the electric car cost than an equivalent combustion one, for the payback. */
   carPriceDifferenceCents: z.number().int().positive().optional(),
+  /** Odometer when the car was bought (0 for a new car); the km up to the app are estimated. */
+  purchaseOdometerKm: z.number().int().nonnegative().optional(),
 });
 
 export type CombustionReference = z.infer<typeof combustionReferenceSchema>;

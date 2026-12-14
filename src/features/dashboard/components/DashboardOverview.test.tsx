@@ -318,13 +318,35 @@ describe('DashboardOverview', () => {
   it('shows how much of the extra price of the car the savings paid back', async () => {
     // R$ 260,50 saved (see above) of a R$ 1.000,00 difference: 26%.
     await renderDashboard({
-      reference: { fuelPriceCentsPerLiter: 629, kmPerLiter: 10, carPriceDifferenceCents: 100_000 },
+      // Bought at the app's initial odometer: nothing to estimate before it.
+      reference: {
+        fuelPriceCentsPerLiter: 629,
+        kmPerLiter: 10,
+        carPriceDifferenceCents: 100_000,
+        purchaseOdometerKm: 1000,
+      },
     });
 
     expect(
       await screen.findByLabelText('26% da diferença de preço já recuperada'),
     ).toBeOnTheScreen();
     expect(screen.getByText(/^Economizou R\$\s260,50 de R\$\s1\.000,00$/)).toBeOnTheScreen();
+  });
+
+  it('estimates the savings of the km driven before the app', async () => {
+    // Bought new: the 1.000 km before the app saved about R$ 0,521/km as measured since,
+    // R$ 521,00, plus R$ 260,50 recorded = R$ 781,50 of R$ 1.000,00.
+    await renderDashboard({
+      reference: { fuelPriceCentsPerLiter: 629, kmPerLiter: 10, carPriceDifferenceCents: 100_000 },
+    });
+
+    expect(
+      await screen.findByLabelText('78% da diferença de preço já recuperada'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(/^Registrado no app: R\$\s260,50$/)).toBeOnTheScreen();
+    expect(
+      screen.getByText(/^Estimado antes do app: R\$\s521,00 \(1\.000 km × R\$\s0,52\/km\)$/),
+    ).toBeOnTheScreen();
   });
 
   it('explains how to estimate the battery health', async () => {

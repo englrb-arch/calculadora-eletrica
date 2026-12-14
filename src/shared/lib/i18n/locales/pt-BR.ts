@@ -193,8 +193,10 @@ export const ptBR = {
       monthsLeft_other: 'Faltam cerca de {{count}} meses',
       unknown: 'Ainda sem economia para projetar',
       saved: 'Economizou {{saved}} de {{difference}}',
+      tracked: 'Registrado no app: {{value}}',
+      estimated: 'Estimado antes do app: {{value}} ({{km}} km × {{perKm}}/km)',
       pace: 'No ritmo de {{value}} por mês',
-      note: 'Soma só a economia de energia contra a combustão desde o primeiro registro e projeta no mesmo ritmo. Não conta manutenção, seguro ou revenda.',
+      note: 'Soma a economia de energia contra a combustão registrada no app e estima a dos km de antes do app (da compra até o odômetro inicial) com a sua economia por km atual. O ritmo e a previsão usam só o registrado. Não conta manutenção, seguro ou revenda.',
     },
     speed: {
       title: 'Velocidade de recarga',
@@ -339,6 +341,9 @@ export const ptBR = {
     carPriceDifferencePlaceholder: 'Ex.: 15.000,00',
     carPriceDifferenceHint:
       'Opcional. Quanto o elétrico custou a mais que um carro a combustão equivalente. Mostra no Painel quando ele se paga.',
+    purchaseOdometer: 'Km do carro na compra',
+    purchaseOdometerHint:
+      'Opcional (0 para carro novo). Os km entre a compra e o odômetro inicial do app entram estimados em "Quando o elétrico se paga".',
     saved: 'Comparação salva.',
     saveFailed: 'Não foi possível salvar. Tente novamente.',
   },

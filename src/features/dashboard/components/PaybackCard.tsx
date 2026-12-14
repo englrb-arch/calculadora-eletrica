@@ -39,6 +39,20 @@ export function PaybackCard({ payback }: { payback: Payback }) {
               difference: formatCurrency(payback.differenceCents),
             })}
           </AppText>
+          {payback.estimatedCents > 0 && payback.savingsPerKmCents !== null && (
+            <>
+              <AppText variant="caption" color="textMuted" style={styles.regular}>
+                {t('dashboard.payback.tracked', { value: formatCurrency(payback.trackedCents) })}
+              </AppText>
+              <AppText variant="caption" color="textMuted" style={styles.regular}>
+                {t('dashboard.payback.estimated', {
+                  value: formatCurrency(payback.estimatedCents),
+                  km: formatNumber(payback.preAppKm),
+                  perKm: formatCurrency(payback.savingsPerKmCents),
+                })}
+              </AppText>
+            </>
+          )}
           <AppText variant="caption" color="textMuted" style={styles.regular}>
             {t('dashboard.payback.pace', {
               value: formatCurrency(payback.monthlySavingsCents),

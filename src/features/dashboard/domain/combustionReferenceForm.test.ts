@@ -11,6 +11,7 @@ describe('combustionReferenceFormSchema', () => {
         kmPerLiterCity: '',
         kmPerLiter: '10,5',
         carPriceDifference: '',
+        purchaseOdometer: '',
       }),
     ).toEqual({ fuelPriceCentsPerLiter: 629, kmPerLiter: 10.5 });
   });
@@ -22,6 +23,7 @@ describe('combustionReferenceFormSchema', () => {
         kmPerLiterCity: '9,2',
         kmPerLiter: '12,8',
         carPriceDifference: '',
+        purchaseOdometer: '',
       }),
     ).toEqual({ fuelPriceCentsPerLiter: 629, kmPerLiter: 12.8, kmPerLiterCity: 9.2 });
   });
@@ -32,6 +34,7 @@ describe('combustionReferenceFormSchema', () => {
       kmPerLiterCity: '0',
       kmPerLiter: '12,8',
       carPriceDifference: '',
+      purchaseOdometer: '',
     });
     expect(result.error?.issues.map((issue) => issue.message)).toEqual([
       'validation.invalidNumber',
@@ -44,6 +47,7 @@ describe('combustionReferenceFormSchema', () => {
       kmPerLiterCity: '',
       kmPerLiter: '',
       carPriceDifference: '',
+      purchaseOdometer: '',
     });
     expect(result.error?.issues.map((issue) => issue.message)).toEqual([
       'validation.required',
@@ -59,6 +63,7 @@ describe('toCombustionReferenceFormInput', () => {
       kmPerLiterCity: '',
       kmPerLiter: '',
       carPriceDifference: '',
+      purchaseOdometer: '',
     });
   });
 
@@ -70,6 +75,7 @@ describe('toCombustionReferenceFormInput', () => {
       kmPerLiterCity: '',
       kmPerLiter: '10,5',
       carPriceDifference: '',
+      purchaseOdometer: '',
     });
     expect(
       toCombustionReferenceFormInput({
@@ -82,6 +88,7 @@ describe('toCombustionReferenceFormInput', () => {
       kmPerLiterCity: '9,2',
       kmPerLiter: '12,8',
       carPriceDifference: '',
+      purchaseOdometer: '',
     });
   });
 });
@@ -94,6 +101,7 @@ describe('combustionReferenceFormSchema, payback', () => {
         kmPerLiterCity: '',
         kmPerLiter: '12',
         carPriceDifference: '15.000,00',
+        purchaseOdometer: '',
       }),
     ).toEqual({ fuelPriceCentsPerLiter: 629, kmPerLiter: 12, carPriceDifferenceCents: 1_500_000 });
   });
