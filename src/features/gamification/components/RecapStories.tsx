@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useState, type ComponentProps } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
   AccessibilityInfo,
@@ -148,7 +149,7 @@ export function RecapStories({ month, onClose }: { month: string; onClose: () =>
   );
 }
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+type Translate = TFunction;
 
 function buildStories(t: Translate, recap: MonthRecap): Story[] {
   const name = monthName(recap.month);

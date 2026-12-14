@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { chargingLossOf, useVehicle } from '@/features/vehicle';
 import { formatCurrency, formatNumber } from '@/shared/lib/format';
-import { parseIntegerInput } from '@/shared/lib/forms/numberInput';
+import { parseDecimalInput, parseIntegerInput } from '@/shared/lib/forms/numberInput';
 import {
   AppText,
   Button,
@@ -14,13 +14,22 @@ import {
   clockGlow,
   clockPanel,
   colors,
+  SegmentedControl,
   spacing,
   TextField,
   useReduceMotion,
 } from '@/shared/ui';
 
 import { energyFromBatteryPercent } from '../domain/batteryEnergy';
-import { calendarDaysBetween, chargeEnd, clockTime, minutesLeft } from '../domain/chargeTimer';
+import {
+  calendarDaysBetween,
+  chargeEnd,
+  clockTime,
+  minutesLeft,
+  minutesUntilClock,
+  parseClockInput,
+  percentAfter,
+} from '../domain/chargeTimer';
 import { formatDuration } from '../domain/session';
 
 export type ChargeDraft = {
@@ -48,6 +57,9 @@ export function ChargeTimer({ getNow = () => new Date(), onRegister }: ChargeTim
   const [minutes, setMinutes] = useState('');
   const [percent, setPercent] = useState('');
   const [target, setTarget] = useState('100');
+  const [mode, setMode] = useState<'end' | 'stopAt'>('end');
+  const [stopAt, setStopAt] = useState('');
+  const [power, setPower] = useState('');
   // The moment the time left was typed: the end time counts from it.
   const [typedAt, setTypedAt] = useState(() => getNow());
   const [now, setNow] = useState(() => getNow());
@@ -95,35 +107,156 @@ export function ChargeTimer({ getNow = () => new Date(), onRegister }: ChargeTim
       : null;
   const homePrice = vehicle.data?.homePriceCentsPerKwh;
 
+  // "% na hora": the battery level when unplugging at a chosen time.
+  const stop = parseClockInput(stopAt);
+  const stopMinutes = stop ? minutesUntilClock(typedAt, stop) : null;
+  const stopDate = stopMinutes === null ? null : chargeEnd(typedAt, stopMinutes);
+  const powerKw = parseDecimalInput(power);
+  const atStop =
+    mode === 'stopAt' && stopMinutes !== null && current !== null && goal !== null && goal <= 100
+      ? percentAfter({
+          currentPercent: current,
+          targetPercent: goal,
+          minutesToTarget: total,
+          powerKw,
+          capacityKwh: vehicle.data?.batteryCapacityKwh,
+          chargingLossPercent: vehicle.data ? chargingLossOf(vehicle.data) : undefined,
+          minutes: stopMinutes,
+        })
+      : null;
+  // Shown as typed (the end moment carries the seconds of when the time was entered).
+  const stopText = stop
+    ? `${String(stop.hours).padStart(2, '0')}:${String(stop.minutes).padStart(2, '0')}`
+    : '';
+  const stopDays = stopDate ? calendarDaysBetween(now, stopDate) : 0;
+  const stopDay = stopDays <= 0 ? t('chargeTimer.today') : t('chargeTimer.tomorrow');
+  const stopEnergy =
+    atStop !== null && vehicle.data && current !== null && atStop > current
+      ? energyFromBatteryPercent({
+          capacityKwh: vehicle.data.batteryCapacityKwh,
+          startPercent: current,
+          endPercent: atStop,
+          chargingLossPercent: chargingLossOf(vehicle.data),
+        })
+      : null;
+
   return (
     <View style={styles.container}>
-      <View
-        accessible
-        accessibilityLiveRegion="polite"
-        accessibilityLabel={
-          end ? t('chargeTimer.endsAt', { time, day: dayText }) : t('chargeTimer.typeTime')
-        }
-        style={styles.panel}>
-        <View style={styles.panelHeader}>
-          <MaterialCommunityIcons name="ev-plug-type2" size={18} color={clockDigits} />
-          <AppText style={styles.panelLabel}>{t('chargeTimer.ends')}</AppText>
-        </View>
-        <View style={styles.digitsRow}>
-          <AppText style={styles.digits}>{time.slice(0, 2)}</AppText>
-          <AppText style={[styles.digits, blinkOff && end && styles.colonOff]}>:</AppText>
-          <AppText style={styles.digits}>{time.slice(3)}</AppText>
-        </View>
-        <AppText style={styles.day}>
-          {end ? dayText.toUpperCase() : t('chargeTimer.typeTime')}
-        </AppText>
-        {end && (
-          <AppText style={styles.countdown}>
-            {left > 0
-              ? t('chargeTimer.left', { time: formatDuration(left) })
-              : t('chargeTimer.done')}
+      <SegmentedControl
+        label={t('chargeTimer.mode')}
+        options={[
+          { value: 'end', label: t('chargeTimer.modeEnd') },
+          { value: 'stopAt', label: t('chargeTimer.modeStopAt') },
+        ]}
+        value={mode}
+        onChange={setMode}
+      />
+      {mode === 'stopAt' ? (
+        <View
+          accessible
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={
+            atStop !== null && stop
+              ? t('chargeTimer.percentAt', {
+                  percent: Math.floor(atStop),
+                  time: stopAt && stopDate ? stopText : '',
+                  day: stopDay,
+                })
+              : t('chargeTimer.typeStop')
+          }
+          style={styles.panel}>
+          <View style={styles.panelHeader}>
+            <MaterialCommunityIcons name="battery-charging" size={18} color={clockDigits} />
+            <AppText style={styles.panelLabel}>{t('chargeTimer.batteryAt')}</AppText>
+          </View>
+          <View style={styles.digitsRow}>
+            <AppText style={styles.digits}>
+              {atStop === null ? '--' : String(Math.floor(atStop))}
+            </AppText>
+            <AppText style={[styles.digits, styles.percentSign]}>%</AppText>
+          </View>
+          <AppText style={styles.day}>
+            {stopDate && atStop !== null
+              ? t('chargeTimer.atTime', { time: stopText, day: stopDay }).toUpperCase()
+              : t('chargeTimer.typeStop')}
           </AppText>
-        )}
-      </View>
+          {stopMinutes !== null && atStop !== null && (
+            <AppText style={styles.countdown}>
+              {t('chargeTimer.charging', { time: formatDuration(stopMinutes) })}
+            </AppText>
+          )}
+        </View>
+      ) : (
+        <View
+          accessible
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={
+            end ? t('chargeTimer.endsAt', { time, day: dayText }) : t('chargeTimer.typeTime')
+          }
+          style={styles.panel}>
+          <View style={styles.panelHeader}>
+            <MaterialCommunityIcons name="ev-plug-type2" size={18} color={clockDigits} />
+            <AppText style={styles.panelLabel}>{t('chargeTimer.ends')}</AppText>
+          </View>
+          <View style={styles.digitsRow}>
+            <AppText style={styles.digits}>{time.slice(0, 2)}</AppText>
+            <AppText style={[styles.digits, blinkOff && end && styles.colonOff]}>:</AppText>
+            <AppText style={styles.digits}>{time.slice(3)}</AppText>
+          </View>
+          <AppText style={styles.day}>
+            {end ? dayText.toUpperCase() : t('chargeTimer.typeTime')}
+          </AppText>
+          {end && (
+            <AppText style={styles.countdown}>
+              {left > 0
+                ? t('chargeTimer.left', { time: formatDuration(left) })
+                : t('chargeTimer.done')}
+            </AppText>
+          )}
+        </View>
+      )}
+
+      {mode === 'stopAt' && (
+        <Card>
+          <AppText variant="subtitle" accessibilityRole="header">
+            {t('chargeTimer.stopTitle')}
+          </AppText>
+          <View style={styles.row}>
+            <View style={styles.rowItem}>
+              <TextField
+                label={t('chargeTimer.stopAt')}
+                placeholder="05:30"
+                inputMode="numeric"
+                value={stopAt}
+                onChangeText={setStopAt}
+                error={stopAt.trim() !== '' && !stop ? t('chargeTimer.stopError') : undefined}
+              />
+            </View>
+            <View style={styles.rowItem}>
+              <TextField
+                label={t('chargeTimer.percentNow')}
+                placeholder="23"
+                inputMode="numeric"
+                value={percent}
+                onChangeText={onTime(setPercent)}
+              />
+            </View>
+          </View>
+          {stopEnergy && (
+            <View accessible style={styles.result}>
+              <MaterialCommunityIcons name="lightning-bolt" size={20} color={colors.primary} />
+              <AppText style={styles.resultText}>
+                {homePrice
+                  ? t('chargeTimer.energyCostUntil', {
+                      kwh: formatNumber(stopEnergy.gridKwh, 1),
+                      cost: formatCurrency(stopEnergy.gridKwh * homePrice),
+                    })
+                  : t('chargeTimer.energyUntil', { kwh: formatNumber(stopEnergy.gridKwh, 1) })}
+              </AppText>
+            </View>
+          )}
+        </Card>
+      )}
 
       <Card>
         <AppText variant="subtitle" accessibilityRole="header">
@@ -150,63 +283,84 @@ export function ChargeTimer({ getNow = () => new Date(), onRegister }: ChargeTim
             />
           </View>
         </View>
+        {mode === 'stopAt' && (
+          <TextField
+            label={t('chargeTimer.power')}
+            placeholder="2,5"
+            inputMode="decimal"
+            value={power}
+            onChangeText={setPower}
+          />
+        )}
         <AppText variant="caption" color="textMuted" style={styles.regular}>
-          {t('chargeTimer.hint', { now: clockTime(now) })}
+          {mode === 'stopAt'
+            ? t('chargeTimer.stopHint')
+            : t('chargeTimer.hint', { now: clockTime(now) })}
         </AppText>
       </Card>
 
-      <Card>
-        <AppText variant="subtitle" accessibilityRole="header">
-          {t('chargeTimer.energyTitle')}
-        </AppText>
-        <View style={styles.row}>
-          <View style={styles.rowItem}>
-            <TextField
-              label={t('chargeTimer.percentNow')}
-              placeholder="23"
-              inputMode="numeric"
-              value={percent}
-              onChangeText={setPercent}
-            />
-          </View>
-          <View style={styles.rowItem}>
-            <TextField
-              label={t('chargeTimer.percentTarget')}
-              inputMode="numeric"
-              value={target}
-              onChangeText={setTarget}
-            />
-          </View>
-        </View>
-        {energy ? (
-          <View accessible style={styles.result}>
-            <MaterialCommunityIcons name="lightning-bolt" size={20} color={colors.primary} />
-            <AppText style={styles.resultText}>
-              {homePrice
-                ? t('chargeTimer.energyCost', {
-                    kwh: formatNumber(energy.gridKwh, 1),
-                    cost: formatCurrency(energy.gridKwh * homePrice),
-                  })
-                : t('chargeTimer.energy', { kwh: formatNumber(energy.gridKwh, 1) })}
-            </AppText>
-          </View>
-        ) : (
-          <AppText variant="caption" color="textMuted" style={styles.regular}>
-            {t('chargeTimer.energyHint')}
+      {mode === 'end' && (
+        <Card>
+          <AppText variant="subtitle" accessibilityRole="header">
+            {t('chargeTimer.energyTitle')}
           </AppText>
-        )}
-      </Card>
+          <View style={styles.row}>
+            <View style={styles.rowItem}>
+              <TextField
+                label={t('chargeTimer.percentNow')}
+                placeholder="23"
+                inputMode="numeric"
+                value={percent}
+                onChangeText={setPercent}
+              />
+            </View>
+            <View style={styles.rowItem}>
+              <TextField
+                label={t('chargeTimer.percentTarget')}
+                inputMode="numeric"
+                value={target}
+                onChangeText={setTarget}
+              />
+            </View>
+          </View>
+          {energy ? (
+            <View accessible style={styles.result}>
+              <MaterialCommunityIcons name="lightning-bolt" size={20} color={colors.primary} />
+              <AppText style={styles.resultText}>
+                {homePrice
+                  ? t('chargeTimer.energyCost', {
+                      kwh: formatNumber(energy.gridKwh, 1),
+                      cost: formatCurrency(energy.gridKwh * homePrice),
+                    })
+                  : t('chargeTimer.energy', { kwh: formatNumber(energy.gridKwh, 1) })}
+              </AppText>
+            </View>
+          ) : (
+            <AppText variant="caption" color="textMuted" style={styles.regular}>
+              {t('chargeTimer.energyHint')}
+            </AppText>
+          )}
+        </Card>
+      )}
 
       {onRegister && (
         <Button
           label={t('chargeTimer.register')}
           variant="secondary"
           onPress={() =>
-            onRegister({
-              startPercent: current ?? undefined,
-              endPercent: goal !== null && goal <= 100 ? goal : undefined,
-              durationMinutes: total ?? undefined,
-            })
+            onRegister(
+              mode === 'stopAt'
+                ? {
+                    startPercent: current ?? undefined,
+                    endPercent: atStop === null ? undefined : Math.floor(atStop),
+                    durationMinutes: stopMinutes ?? undefined,
+                  }
+                : {
+                    startPercent: current ?? undefined,
+                    endPercent: goal !== null && goal <= 100 ? goal : undefined,
+                    durationMinutes: total ?? undefined,
+                  },
+            )
           }
         />
       )}
@@ -252,6 +406,9 @@ const styles = StyleSheet.create({
     textShadowColor: clockGlow,
     textShadowRadius: 18,
     textShadowOffset: { width: 0, height: 0 },
+  },
+  percentSign: {
+    fontSize: 56,
   },
   colonOff: {
     opacity: 0.15,

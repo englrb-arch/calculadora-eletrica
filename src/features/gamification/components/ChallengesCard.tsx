@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -80,7 +81,7 @@ function targetText({ kind, target }: Challenge): string {
   return `${formatNumber(target)}%`;
 }
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+type Translate = TFunction;
 
 function statusText(t: Translate, { kind, current, onTrack }: Challenge): string {
   if (current === null) return t('game.challenges.waiting');

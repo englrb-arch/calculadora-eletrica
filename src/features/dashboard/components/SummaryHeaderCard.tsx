@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -89,10 +90,18 @@ export function SummaryHeaderCard({
   );
 }
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+type Translate = TFunction;
 
 function locationLabel(t: Translate, location: string): string {
-  return isChargeLocation(location) ? t(`recharges.locations.${location}`) : location;
+  if (!isChargeLocation(location)) return location;
+  // Literal keys keep the translation types shallow.
+  const labels: Record<ChargeLocation, string> = {
+    home: t('recharges.locations.home'),
+    public: t('recharges.locations.public'),
+    work: t('recharges.locations.work'),
+    free: t('recharges.locations.free'),
+  };
+  return labels[location];
 }
 
 function isChargeLocation(location: string): location is ChargeLocation {

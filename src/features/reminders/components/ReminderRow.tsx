@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -82,7 +83,7 @@ export function ReminderRow({ state, onPress, onDone, doneLoading }: ReminderRow
   );
 }
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+type Translate = TFunction;
 
 export function reminderTitle(t: Translate, kind: ReminderKind, title?: string): string {
   return title || t(`reminders.kinds.${kind}`);

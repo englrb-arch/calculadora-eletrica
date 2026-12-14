@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -171,7 +172,7 @@ export function RechargeCelebration({ recharge, onContinue }: RechargeCelebratio
   );
 }
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+type Translate = TFunction;
 
 function xpDetail(t: Translate, breakdown: XpBreakdown): string {
   return (Object.entries(breakdown) as [keyof XpBreakdown, number][])

@@ -53,3 +53,38 @@ describe('ChargeTimer registering', () => {
     });
   });
 });
+
+describe('ChargeTimer, battery at a time', () => {
+  it('says the battery level when unplugging at a chosen time', async () => {
+    const { wrapper } = await setupRecharges();
+    await render(<ChargeTimer getNow={getNow} />, { wrapper });
+    const user = userEvent.setup();
+
+    await user.press(screen.getByRole('radio', { name: '% na hora' }));
+    await user.type(screen.getByLabelText('Horas'), '13');
+    await user.type(screen.getByLabelText('Minutos'), '6');
+    await user.type(screen.getByLabelText('Hora de desligar'), '05:30');
+    await user.type(screen.getByLabelText('Bateria agora (%)'), '23');
+
+    // 23% → 100% in 13 h 06; 8 h 37 of it by 05:30: about 73,6%.
+    expect(screen.getByLabelText('A bateria fica em 73% às 05:30, amanhã')).toBeOnTheScreen();
+    expect(screen.getByText('8h37 carregando')).toBeOnTheScreen();
+  });
+
+  it('can use the charging power when the time left is unknown', async () => {
+    const { wrapper } = await setupRecharges({
+      vehicle: { ...testVehicle, chargingLossPercent: 10 },
+    });
+    await render(<ChargeTimer getNow={getNow} />, { wrapper });
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('radio', { name: '% na hora' }));
+    await user.type(screen.getByLabelText('Hora de desligar'), '5h30');
+    await user.type(screen.getByLabelText('Bateria agora (%)'), '23');
+    await user.type(screen.getByLabelText('Ou a potência (kW), se não souber o tempo'), '2,5');
+
+    expect(
+      await screen.findByLabelText('A bateria fica em 72% às 05:30, amanhã'),
+    ).toBeOnTheScreen();
+  });
+});
