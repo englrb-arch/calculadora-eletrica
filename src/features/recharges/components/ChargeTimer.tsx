@@ -1,11 +1,9 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { chargingLossOf, useVehicle } from '@/features/vehicle';
-import { googleCalendarUrl, icsFile } from '@/shared/lib/calendar';
-import { saveTextFile } from '@/shared/lib/fileExport/saveTextFile';
 import { formatCurrency, formatNumber } from '@/shared/lib/format';
 import { parseIntegerInput } from '@/shared/lib/forms/numberInput';
 import {
@@ -127,34 +125,6 @@ export function ChargeTimer({ getNow = () => new Date(), onRegister }: ChargeTim
         )}
       </View>
 
-      {end && left > 0 && (
-        <Card>
-          <AppText variant="subtitle" accessibilityRole="header">
-            {t('chargeTimer.remindTitle')}
-          </AppText>
-          <AppText variant="caption" color="textMuted" style={styles.regular}>
-            {t('chargeTimer.remindIntro', { time })}
-          </AppText>
-          <Button
-            label={t('chargeTimer.remindGoogle')}
-            onPress={() =>
-              void Linking.openURL(googleCalendarUrl(reminder(t, end, percent, target)))
-            }
-          />
-          <Button
-            label={t('chargeTimer.remindOther')}
-            variant="secondary"
-            onPress={() =>
-              void saveTextFile({
-                fileName: `carga-${clockTime(end).replace(':', 'h')}.ics`,
-                mimeType: 'text/calendar',
-                content: icsFile(reminder(t, end, percent, target)),
-              })
-            }
-          />
-        </Card>
-      )}
-
       <Card>
         <AppText variant="subtitle" accessibilityRole="header">
           {t('chargeTimer.remaining')}
@@ -242,22 +212,6 @@ export function ChargeTimer({ getNow = () => new Date(), onRegister }: ChargeTim
       )}
     </View>
   );
-}
-
-type Translate = ReturnType<typeof useTranslation>['t'];
-
-function reminder(t: Translate, end: Date, percent: string, target: string) {
-  const from = parseIntegerInput(percent);
-  const to = parseIntegerInput(target);
-  return {
-    id: `charge-${end.getTime()}`,
-    title: t('chargeTimer.reminderTitle'),
-    details:
-      from !== null && to !== null
-        ? t('chargeTimer.reminderDetailsPercent', { from, to })
-        : t('chargeTimer.reminderDetails'),
-    start: end,
-  };
 }
 
 const styles = StyleSheet.create({
