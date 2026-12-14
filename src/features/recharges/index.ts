@@ -19,7 +19,7 @@ export {
   type ChargeLocation,
   type Recharge,
 } from './domain/recharge';
-export { ChargeTimer } from './components/ChargeTimer';
+export { ChargeTimer, type ChargeDraft } from './components/ChargeTimer';
 export { ExportRechargesButton } from './components/ExportRechargesButton';
 export { RechargeEditor } from './components/RechargeEditor';
 export { RechargesOverview } from './components/RechargesOverview';

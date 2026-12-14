@@ -634,6 +634,16 @@ export const ptBR = {
     minutes: 'Minutos',
     minutesError: 'Até 59 minutos',
     hint: 'Contando a partir de agora ({{now}}). Digite de novo se o carro mudar a previsão.',
+    remindTitle: 'Me avisar quando terminar',
+    remindIntro:
+      'Cria um lembrete às {{time}} no calendário do celular, que avisa mesmo com o app fechado.',
+    remindGoogle: 'Lembrete no Google Agenda',
+    remindOther: 'Outro calendário (arquivo .ics)',
+    reminderTitle: '🔌 Carga concluída',
+    reminderDetails: 'A recarga do carro terminou. Registre no app Calculadora Elétrica.',
+    reminderDetailsPercent:
+      'A recarga de {{from}}% a {{to}}% terminou. Registre no app Calculadora Elétrica.',
+    register: 'Registrar esta recarga',
     energyTitle: 'Quanto vai entrar (opcional)',
     percentNow: 'Bateria agora (%)',
     percentTarget: 'Carregar até (%)',

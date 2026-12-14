@@ -1,13 +1,16 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { chargingLossOf, useVehicle } from '@/features/vehicle';
+import { googleCalendarUrl, icsFile } from '@/shared/lib/calendar';
+import { saveTextFile } from '@/shared/lib/fileExport/saveTextFile';
 import { formatCurrency, formatNumber } from '@/shared/lib/format';
 import { parseIntegerInput } from '@/shared/lib/forms/numberInput';
 import {
   AppText,
+  Button,
   Card,
   clockDigits,
   clockGlow,
@@ -22,16 +25,24 @@ import { energyFromBatteryPercent } from '../domain/batteryEnergy';
 import { calendarDaysBetween, chargeEnd, clockTime, minutesLeft } from '../domain/chargeTimer';
 import { formatDuration } from '../domain/session';
 
+export type ChargeDraft = {
+  startPercent?: number;
+  endPercent?: number;
+  durationMinutes?: number;
+};
+
 export type ChargeTimerProps = {
   /** The current time; injectable for tests. */
   getNow?: () => Date;
+  /** Opens a new recharge filled with what was typed here. */
+  onRegister?: (draft: ChargeDraft) => void;
 };
 
 /**
  * Type the time left shown by the car and see, on a digital clock, when the charge ends; with the
  * battery level, also the energy still to go in and what it costs at home.
  */
-export function ChargeTimer({ getNow = () => new Date() }: ChargeTimerProps) {
+export function ChargeTimer({ getNow = () => new Date(), onRegister }: ChargeTimerProps) {
   const { t } = useTranslation();
   const vehicle = useVehicle();
   const reduceMotion = useReduceMotion();
@@ -116,6 +127,34 @@ export function ChargeTimer({ getNow = () => new Date() }: ChargeTimerProps) {
         )}
       </View>
 
+      {end && left > 0 && (
+        <Card>
+          <AppText variant="subtitle" accessibilityRole="header">
+            {t('chargeTimer.remindTitle')}
+          </AppText>
+          <AppText variant="caption" color="textMuted" style={styles.regular}>
+            {t('chargeTimer.remindIntro', { time })}
+          </AppText>
+          <Button
+            label={t('chargeTimer.remindGoogle')}
+            onPress={() =>
+              void Linking.openURL(googleCalendarUrl(reminder(t, end, percent, target)))
+            }
+          />
+          <Button
+            label={t('chargeTimer.remindOther')}
+            variant="secondary"
+            onPress={() =>
+              void saveTextFile({
+                fileName: `carga-${clockTime(end).replace(':', 'h')}.ics`,
+                mimeType: 'text/calendar',
+                content: icsFile(reminder(t, end, percent, target)),
+              })
+            }
+          />
+        </Card>
+      )}
+
       <Card>
         <AppText variant="subtitle" accessibilityRole="header">
           {t('chargeTimer.remaining')}
@@ -187,8 +226,38 @@ export function ChargeTimer({ getNow = () => new Date() }: ChargeTimerProps) {
           </AppText>
         )}
       </Card>
+
+      {onRegister && (
+        <Button
+          label={t('chargeTimer.register')}
+          variant="secondary"
+          onPress={() =>
+            onRegister({
+              startPercent: current ?? undefined,
+              endPercent: goal !== null && goal <= 100 ? goal : undefined,
+              durationMinutes: total ?? undefined,
+            })
+          }
+        />
+      )}
     </View>
   );
+}
+
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+function reminder(t: Translate, end: Date, percent: string, target: string) {
+  const from = parseIntegerInput(percent);
+  const to = parseIntegerInput(target);
+  return {
+    id: `charge-${end.getTime()}`,
+    title: t('chargeTimer.reminderTitle'),
+    details:
+      from !== null && to !== null
+        ? t('chargeTimer.reminderDetailsPercent', { from, to })
+        : t('chargeTimer.reminderDetails'),
+    start: end,
+  };
 }
 
 const styles = StyleSheet.create({

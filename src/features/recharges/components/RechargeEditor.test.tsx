@@ -339,4 +339,20 @@ describe('RechargeEditor', () => {
     expect(screen.getByLabelText('Odômetro (km)')).toHaveDisplayValue('15512');
     expect(screen.getByText(/^Calculado pelos km do painel/)).toBeOnTheScreen();
   });
+
+  it('starts from the charge timer in battery % mode', async () => {
+    const { wrapper } = await setupRecharges();
+    await render(
+      <RechargeEditor
+        onDone={jest.fn()}
+        draft={{ startPercent: 23, endPercent: 100, durationMinutes: 786 }}
+      />,
+      { wrapper },
+    );
+
+    expect(await screen.findByLabelText('Bateria antes (%)')).toHaveDisplayValue('23');
+    expect(screen.getByLabelText('Bateria depois (%)')).toHaveDisplayValue('100');
+    expect(screen.getByLabelText('Tempo de carga')).toHaveDisplayValue('13h06');
+    expect(screen.getByRole('radio', { name: 'Pela % da bateria' })).toBeChecked();
+  });
 });

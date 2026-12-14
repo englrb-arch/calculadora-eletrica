@@ -18,13 +18,16 @@ import {
 import { measureChargingLoss } from '../domain/chargingLoss';
 import type { Recharge } from '../domain/recharge';
 import { previousOdometerKm, validateOdometerReading } from '../domain/odometer';
+import { formatDuration } from '../domain/session';
 import {
   energyModeOf,
   sortNewestFirst,
   toRecharge,
   toRechargeFormInput,
+  type RechargeFormInput,
   type RechargeFormValues,
 } from '../domain/rechargeForm';
+import type { ChargeDraft } from './ChargeTimer';
 import { useDeleteRecharge, useRecharges, useSaveRecharge } from '../hooks/useRecharges';
 import { RechargeForm } from './RechargeForm';
 
@@ -33,12 +36,19 @@ export type RechargeEditorProps = {
   rechargeId?: string;
   /** Called after a successful save or delete. */
   onDone: () => void;
+  /** Values to start a new recharge with (e.g. from the charge timer). */
+  draft?: ChargeDraft;
   /** Shown after a new recharge is saved (e.g. a reward); it calls `done` to leave. */
   renderAfterSave?: (recharge: Recharge, done: () => void) => ReactNode;
 };
 
 /** Creates, edits or deletes a recharge. */
-export function RechargeEditor({ rechargeId, onDone, renderAfterSave }: RechargeEditorProps) {
+export function RechargeEditor({
+  rechargeId,
+  onDone,
+  draft,
+  renderAfterSave,
+}: RechargeEditorProps) {
   const { t } = useTranslation();
   const vehicle = useVehicle();
   const recharges = useRecharges();
@@ -92,12 +102,15 @@ export function RechargeEditor({ rechargeId, onDone, renderAfterSave }: Recharge
   return (
     <View style={styles.container}>
       <RechargeForm
-        defaultValues={toRechargeFormInput(
-          existing ?? null,
-          todayIsoDate(),
-          lastRecharge ? energyModeOf(lastRecharge) : undefined,
-          currentVehicle.homePriceCentsPerKwh,
-          previousKm,
+        defaultValues={withDraft(
+          toRechargeFormInput(
+            existing ?? null,
+            todayIsoDate(),
+            lastRecharge ? energyModeOf(lastRecharge) : undefined,
+            currentVehicle.homePriceCentsPerKwh,
+            previousKm,
+          ),
+          existing ? undefined : draft,
         )}
         previousOdometerKm={previousKm}
         homePriceCentsPerKwh={currentVehicle.homePriceCentsPerKwh}
@@ -134,6 +147,24 @@ export function RechargeEditor({ rechargeId, onDone, renderAfterSave }: Recharge
       )}
     </View>
   );
+}
+
+/** A new recharge started from the charge timer: battery % mode with its values. */
+function withDraft(input: RechargeFormInput, draft?: ChargeDraft): RechargeFormInput {
+  if (!draft) return input;
+  const byBattery = draft.startPercent !== undefined && draft.endPercent !== undefined;
+  return {
+    ...input,
+    ...(byBattery && {
+      energyMode: 'battery' as const,
+      costMode: input.cost === '' ? ('perKwh' as const) : input.costMode,
+      startPercent: String(draft.startPercent),
+      endPercent: String(draft.endPercent),
+    }),
+    ...(draft.durationMinutes !== undefined && {
+      durationMinutes: formatDuration(draft.durationMinutes),
+    }),
+  };
 }
 
 const styles = StyleSheet.create({
